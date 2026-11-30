@@ -10,7 +10,7 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>ASHA — Atal Samriddhi Haat Yojana | Surguja NRLM</title>
+  <title>AASHA — Atal Aajeevika Samriddhi Haat (AASHA se Aatmanirbharta) | Surguja NRLM</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -227,8 +227,8 @@
           </button>
         </div>
         <div>
-          <h1 id="auth-title" class="text-base font-extrabold text-white leading-snug">अटल समृद्धि हाट योजना (ASHA) - सरगुजा</h1>
-          <p id="auth-subtitle" class="text-[11px] text-emerald-100 mt-0.5">बिना सर्वर एवं शून्य लागत एन्क्रिप्टेड वेब पोर्टल व मोबाइल ऐप</p>
+          <h1 id="auth-title" class="text-base font-extrabold text-white leading-snug">अटल आजीविका समृद्धि हाट (आशा — आशा से आत्मनिर्भरता)</h1>
+          <p id="auth-subtitle" class="text-[11px] text-emerald-100 mt-0.5">जिला सरगुजा • बिना सर्वर एवं शून्य लागत एन्क्रिप्टेड वेब पोर्टल व मोबाइल ऐप</p>
         </div>
 
         <div id="auth-mode-tabs" class="grid grid-cols-2 gap-1.5 p-1 rounded-xl bg-black/25 border border-white/15">
@@ -332,7 +332,7 @@
           <div>
             <label id="lbl-su-role" class="block font-bold mb-1 text-sec-var">1. पंजीयन श्रेणी *</label>
             <select id="su-role" onchange="toggleSignUpFields()" class="w-full px-3 py-2 civic-input font-bold">
-              <option value="shg">SHG सदस्य / उद्योग सखी (ASHA इकाई)</option>
+              <option value="shg">SHG सदस्य / उद्योग सखी (AASHA इकाई)</option>
               <option value="officer">जिला / ब्लॉक NRLM अधिकारी</option>
             </select>
           </div>
@@ -343,11 +343,11 @@
               <select id="su-block" onchange="populateSignUpUnits()" class="w-full px-3 py-2 civic-input font-bold"></select>
             </div>
             <div>
-              <label id="lbl-su-unit" class="block font-bold mb-1 text-sec-var">3. ASHA केंद्र चुनें *</label>
+              <label id="lbl-su-unit" class="block font-bold mb-1 text-sec-var">3. AASHA केंद्र चुनें *</label>
               <select id="su-unit" onchange="toggleNewUnitInput()" class="w-full px-3 py-2 civic-input font-bold"></select>
             </div>
             <div id="su-new-unit-wrap" class="hidden p-2.5 rounded-xl civic-muted space-y-2">
-              <input type="text" id="su-new-unit-name" placeholder="नई ASHA इकाई का नाम लिखें *" class="w-full px-3 py-2 civic-input font-semibold" />
+              <input type="text" id="su-new-unit-name" placeholder="नई AASHA इकाई का नाम लिखें *" class="w-full px-3 py-2 civic-input font-semibold" />
               <input type="text" id="su-new-unit-gp" placeholder="ग्राम पंचायत (GP) का नाम *" class="w-full px-3 py-2 civic-input font-semibold" />
             </div>
             <div>
@@ -453,11 +453,11 @@
 
     <div class="flex items-center gap-2.5 min-w-0">
       <div id="hdr-avatar" class="px-2.5 h-10 min-w-[44px] rounded-full bg-amber-200 text-slate-900 font-black text-[10px] tracking-tight flex items-center justify-center shrink-0 overflow-hidden border-2 border-white/30">
-        ASHA
+        AASHA
       </div>
       <div class="min-w-0 flex-1">
         <div class="flex items-center gap-1.5 flex-wrap">
-          <h1 id="hdr-title" class="text-xs sm:text-sm font-extrabold text-white truncate">अटल समृद्धि हाट योजना (ASHA) - सरगुजा</h1>
+          <h1 id="hdr-title" class="text-xs sm:text-sm font-extrabold text-white truncate">अटल आजीविका समृद्धि हाट (आशा — आशा से आत्मनिर्भरता)</h1>
           <span id="hdr-role-badge" class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-white/15 text-amber-200 whitespace-nowrap">Role</span>
         </div>
         <p id="hdr-user-meta" class="text-[11px] text-emerald-100 truncate">District Surguja • Chhattisgarh NRLM</p>
@@ -485,7 +485,7 @@
   <div class="flex-1 flex min-h-0 overflow-hidden">
     <aside class="hidden md:flex md:w-60 flex-col border-r p-3 space-y-1.5 shrink-0" style="background-color: var(--bg-card); border-color: var(--border-subtle);">
       <div id="sidebar-portal-tag" class="px-3 py-2 rounded-xl civic-muted text-[11px] font-extrabold text-sec-var mb-1 capitalize">
-        सरगुजा ASHA पोर्टल
+        सरगुजा AASHA पोर्टल
       </div>
       <div id="sidebar-nav-list" class="space-y-1"></div>
     </aside>
@@ -509,7 +509,7 @@
       <div id="modal-hdr" class="px-4 py-3.5 bg-civic-teal flex items-center justify-between shrink-0">
         <div class="min-w-0">
           <h3 id="modal-title" class="text-sm font-extrabold text-white truncate">Details</h3>
-          <p id="modal-sub" class="text-[11px] text-emerald-100 truncate">Surguja ASHA</p>
+          <p id="modal-sub" class="text-[11px] text-emerald-100 truncate">Atal Aajeevika Samriddhi Haat (AASHA)</p>
         </div>
         <button type="button" onclick="closeUniversalModal()" class="w-8 h-8 rounded-full bg-white/15 text-white font-extrabold flex items-center justify-center shrink-0">✕</button>
       </div>
@@ -541,38 +541,38 @@ const BLOCKS = [
 ];
 
 const INITIAL_UNITS = [
-  { id: "ASHA01", block: "Ambikapur", gp: "Darima", en: "1. Darima ASHA: Screen-Offset Printing", hi: "1. दरिमा आशा: स्क्रीन-ऑफसेट प्रिंटिंग", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.darima@sbi", upiVerifiedBy: ["ASHA01", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA02", block: "Ambikapur", gp: "Darima", en: "2. Darima ASHA: Steel Fabrication", hi: "2. दरिमा आशा: स्टील फैब्रिकेशन", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA02", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 60000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA03", block: "Ambikapur", gp: "Mendrakala", en: "3. Mendrakala ASHA: Multigrain Flour & Sattu", hi: "3. मेंड्राकला आशा: मल्टीग्रेन आटा व सत्तू", unitType: "Kg", wastageLimitPct: 4, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.mendrakala@sbi", upiVerifiedBy: ["ASHA03", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA04", block: "Ambikapur", gp: "Mendrakala", en: "4. Mendrakala ASHA: Jam, Jelly & Pickle", hi: "4. मेंड्राकला आशा: जैम, जेली व अचार", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA04", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA05", block: "Batauli", gp: "Taragi", en: "5. Taragi ASHA: Aromatic Rice Processing", hi: "5. तरागी आशा: सुगंधित चावल प्रसंस्करण", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA05", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 55000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA06", block: "Batauli", gp: "Taragi", en: "6. Taragi ASHA: Edible Oil Processing", hi: "6. तरागी आशा: खाद्य तेल प्रसंस्करण", unitType: "Litre", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA06", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA07", block: "Batauli", gp: "Mangari", en: "7. Mangari ASHA: Garment Industries", hi: "7. मंगारी आशा: गारमेंट व सिलाई इकाई", unitType: "Pieces", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA07", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA08", block: "Batauli", gp: "Mangari", en: "8. Mangari ASHA: Bakery Unit", hi: "8. मंगारी आशा: बेकरी इकाई", unitType: "Packets", wastageLimitPct: 5, shelfLifeDays: 30, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA08", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA09", block: "Batauli", gp: "Mangari", en: "9. Mangari ASHA: Chain Link Fencing Wire", hi: "9. मंगारी आशा: चेन लिंक फेंसिंग तार", unitType: "Rolls", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA09", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA10", block: "Lakhanpur", gp: "Kunwarpur", en: "10. Kunwarpur ASHA: Sack & Bag Printing", hi: "10. कुंवरपुर आशा: बोरी व बैग प्रिंटिंग", unitType: "Pieces", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA10", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA11", block: "Lakhanpur", gp: "Kunwarpur", en: "11. Kunwarpur ASHA: Poha / Chuda Unit", hi: "11. कुंवरपुर आशा: पोहा / चूड़ा इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA11", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA12", block: "Lakhanpur", gp: "Puhputra", en: "12. Puhputra ASHA: Silk Yarn Unit", hi: "12. पुहपुत्रा आशा: रेशम धागा इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA12", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA13", block: "Lakhanpur", gp: "Puhputra", en: "13. Puhputra ASHA: Bakery Unit", hi: "13. पुहपुत्रा आशा: बेकरी इकाई", unitType: "Packets", wastageLimitPct: 5, shelfLifeDays: 30, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA13", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA14", block: "Lundra", gp: "Batwahi", en: "14. Batwahi ASHA: Carpet (Galeecha) Unit", hi: "14. बटवाही आशा: कालीन (गलीचा) इकाई", unitType: "Pieces", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA14", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 55000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA15", block: "Lundra", gp: "Batwahi", en: "15. Batwahi ASHA: Cow Dung Paint Unit", hi: "15. बटवाही आशा: गोबर पेंट इकाई", unitType: "Litre", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA15", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA16", block: "Lundra", gp: "Batwahi", en: "16. Batwahi ASHA: Soybean Badi Unit", hi: "16. बटवाही आशा: सोयाबीन बड़ी इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA16", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA17", block: "Lundra", gp: "Askala", en: "17. Askala ASHA: Fly Ash Brick Unit", hi: "17. असकला आशा: फ्लाई ऐश ईंट इकाई", unitType: "Bricks", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA17", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA18", block: "Lundra", gp: "Askala", en: "18. Askala ASHA: Minor Millet Processing", hi: "18. असकला आशा: कोदो-कुटकी प्रसंस्करण", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA18", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA19", block: "Lundra", gp: "Askala", en: "19. Askala ASHA: Detergent & Soap Unit", hi: "19. असकला आशा: डिटर्जेंट व साबुन इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 365, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA19", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA20", block: "Mainpat", gp: "Rajapur", en: "20. Rajapur ASHA: Multigrain Flour & Sattu", hi: "20. राजापुर आशा: मल्टीग्रेन आटा व सत्तू", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA20", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA21", block: "Mainpat", gp: "Rajapur", en: "21. Rajapur ASHA: Tau Processing Unit", hi: "21. राजापुर आशा: टाऊ प्रसंस्करण इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA21", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA22", block: "Mainpat", gp: "Dangbuda", en: "22. Dangbuda ASHA: Dona Pattal Unit", hi: "22. डांगबुड़ा आशा: दोना पत्तल इकाई", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA22", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 35000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA23", block: "Mainpat", gp: "Dangbuda", en: "23. Dangbuda ASHA: Oil Production & Packaging", hi: "23. डांगबुड़ा आशा: तेल उत्पादन व पैकेजिंग", unitType: "Litre", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA23", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA24", block: "Sitapur", gp: "Sur", en: "24. Sur ASHA: Poha Manufacturing", hi: "24. सुर आशा: पोहा निर्माण इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA24", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA25", block: "Sitapur", gp: "Sur", en: "25. Sur ASHA: Bakery Unit", hi: "25. सुर आशा: बेकरी इकाई", unitType: "Packets", wastageLimitPct: 5, shelfLifeDays: 30, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA25", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA26", block: "Sitapur", gp: "Sontarai", en: "26. Sontarai ASHA: Multigrain Flour", hi: "26. सोनतरई आशा: मल्टीग्रेन आटा इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA26", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA27", block: "Sitapur", gp: "Sontarai", en: "27. Sontarai ASHA: Dona Pattal Unit", hi: "27. सोनतरई आशा: दोना पत्तल इकाई", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA27", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 35000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA28", block: "Udaipur", gp: "Kanwalgiri", en: "28. Kanwalgiri ASHA: Paper Cup / Glass Unit", hi: "28. कनवलगिरी आशा: पेपर कप / गिलास इकाई", unitType: "Boxes", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA28", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA29", block: "Udaipur", gp: "Kanwalgiri", en: "29. Kanwalgiri ASHA: Dona Pattal Unit", hi: "29. कनवलगिरी आशा: दोना पत्तल इकाई", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA29", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 35000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA30", block: "Udaipur", gp: "Kanwalgiri", en: "30. Kanwalgiri ASHA: Puffed Rice (Murra)", hi: "30. कनवलगिरी आशा: मुर्रा (लाई) इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 60, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA30", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA31", block: "Udaipur", gp: "Jajga", en: "31. Jajga ASHA: Fly Ash Brick Unit", hi: "31. जजगा आशा: फ्लाई ऐश ईंट इकाई", unitType: "Bricks", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA31", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA32", block: "Udaipur", gp: "Jajga", en: "32. Jajga ASHA: Chain Link Fencing Wire", hi: "32. जजगा आशा: चेन लिंक फेंसिंग तार", unitType: "Rolls", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA32", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" }
+  { id: "ASHA01", block: "Ambikapur", gp: "Darima", en: "1. Darima AASHA: Screen-Offset Printing", hi: "1. दरिमा आशा: स्क्रीन-ऑफसेट प्रिंटिंग", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.darima@sbi", upiVerifiedBy: ["ASHA01", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA02", block: "Ambikapur", gp: "Darima", en: "2. Darima AASHA: Steel Fabrication", hi: "2. दरिमा आशा: स्टील फैब्रिकेशन", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA02", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 60000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA03", block: "Ambikapur", gp: "Mendrakala", en: "3. Mendrakala AASHA: Multigrain Flour & Sattu", hi: "3. मेंड्राकला आशा: मल्टीग्रेन आटा व सत्तू", unitType: "Kg", wastageLimitPct: 4, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.mendrakala@sbi", upiVerifiedBy: ["ASHA03", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA04", block: "Ambikapur", gp: "Mendrakala", en: "4. Mendrakala AASHA: Jam, Jelly & Pickle", hi: "4. मेंड्राकला आशा: जैम, जेली व अचार", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA04", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA05", block: "Batauli", gp: "Taragi", en: "5. Taragi AASHA: Aromatic Rice Processing", hi: "5. तरागी आशा: सुगंधित चावल प्रसंस्करण", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA05", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 55000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA06", block: "Batauli", gp: "Taragi", en: "6. Taragi AASHA: Edible Oil Processing", hi: "6. तरागी आशा: खाद्य तेल प्रसंस्करण", unitType: "Litre", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA06", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA07", block: "Batauli", gp: "Mangari", en: "7. Mangari AASHA: Garment Industries", hi: "7. मंगारी आशा: गारमेंट व सिलाई इकाई", unitType: "Pieces", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA07", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA08", block: "Batauli", gp: "Mangari", en: "8. Mangari AASHA: Bakery Unit", hi: "8. मंगारी आशा: बेकरी इकाई", unitType: "Packets", wastageLimitPct: 5, shelfLifeDays: 30, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA08", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA09", block: "Batauli", gp: "Mangari", en: "9. Mangari AASHA: Chain Link Fencing Wire", hi: "9. मंगारी आशा: चेन लिंक फेंसिंग तार", unitType: "Rolls", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA09", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA10", block: "Lakhanpur", gp: "Kunwarpur", en: "10. Kunwarpur AASHA: Sack & Bag Printing", hi: "10. कुंवरपुर आशा: बोरी व बैग प्रिंटिंग", unitType: "Pieces", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA10", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA11", block: "Lakhanpur", gp: "Kunwarpur", en: "11. Kunwarpur AASHA: Poha / Chuda Unit", hi: "11. कुंवरपुर आशा: पोहा / चूड़ा इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA11", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA12", block: "Lakhanpur", gp: "Puhputra", en: "12. Puhputra AASHA: Silk Yarn Unit", hi: "12. पुहपुत्रा आशा: रेशम धागा इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA12", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA13", block: "Lakhanpur", gp: "Puhputra", en: "13. Puhputra AASHA: Bakery Unit", hi: "13. पुहपुत्रा आशा: बेकरी इकाई", unitType: "Packets", wastageLimitPct: 5, shelfLifeDays: 30, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA13", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA14", block: "Lundra", gp: "Batwahi", en: "14. Batwahi AASHA: Carpet (Galeecha) Unit", hi: "14. बटवाही आशा: कालीन (गलीचा) इकाई", unitType: "Pieces", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA14", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 55000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA15", block: "Lundra", gp: "Batwahi", en: "15. Batwahi AASHA: Cow Dung Paint Unit", hi: "15. बटवाही आशा: गोबर पेंट इकाई", unitType: "Litre", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA15", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA16", block: "Lundra", gp: "Batwahi", en: "16. Batwahi AASHA: Soybean Badi Unit", hi: "16. बटवाही आशा: सोयाबीन बड़ी इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA16", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA17", block: "Lundra", gp: "Askala", en: "17. Askala AASHA: Fly Ash Brick Unit", hi: "17. असकला आशा: फ्लाई ऐश ईंट इकाई", unitType: "Bricks", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA17", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA18", block: "Lundra", gp: "Askala", en: "18. Askala AASHA: Minor Millet Processing", hi: "18. असकला आशा: कोदो-कुटकी प्रसंस्करण", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA18", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA19", block: "Lundra", gp: "Askala", en: "19. Askala AASHA: Detergent & Soap Unit", hi: "19. असकला आशा: डिटर्जेंट व साबुन इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 365, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA19", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA20", block: "Mainpat", gp: "Rajapur", en: "20. Rajapur AASHA: Multigrain Flour & Sattu", hi: "20. राजापुर आशा: मल्टीग्रेन आटा व सत्तू", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA20", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA21", block: "Mainpat", gp: "Rajapur", en: "21. Rajapur AASHA: Tau Processing Unit", hi: "21. राजापुर आशा: टाऊ प्रसंस्करण इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA21", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA22", block: "Mainpat", gp: "Dangbuda", en: "22. Dangbuda AASHA: Dona Pattal Unit", hi: "22. डांगबुड़ा आशा: दोना पत्तल इकाई", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA22", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 35000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA23", block: "Mainpat", gp: "Dangbuda", en: "23. Dangbuda AASHA: Oil Production & Packaging", hi: "23. डांगबुड़ा आशा: तेल उत्पादन व पैकेजिंग", unitType: "Litre", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA23", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA24", block: "Sitapur", gp: "Sur", en: "24. Sur AASHA: Poha Manufacturing", hi: "24. सुर आशा: पोहा निर्माण इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA24", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA25", block: "Sitapur", gp: "Sur", en: "25. Sur AASHA: Bakery Unit", hi: "25. सुर आशा: बेकरी इकाई", unitType: "Packets", wastageLimitPct: 5, shelfLifeDays: 30, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA25", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA26", block: "Sitapur", gp: "Sontarai", en: "26. Sontarai AASHA: Multigrain Flour", hi: "26. सोनतरई आशा: मल्टीग्रेन आटा इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA26", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA27", block: "Sitapur", gp: "Sontarai", en: "27. Sontarai AASHA: Dona Pattal Unit", hi: "27. सोनतरई आशा: दोना पत्तल इकाई", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA27", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 35000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA28", block: "Udaipur", gp: "Kanwalgiri", en: "28. Kanwalgiri AASHA: Paper Cup / Glass Unit", hi: "28. कनवलगिरी आशा: पेपर कप / गिलास इकाई", unitType: "Boxes", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA28", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA29", block: "Udaipur", gp: "Kanwalgiri", en: "29. Kanwalgiri AASHA: Dona Pattal Unit", hi: "29. कनवलगिरी आशा: दोना पत्तल इकाई", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA29", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 35000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA30", block: "Udaipur", gp: "Kanwalgiri", en: "30. Kanwalgiri AASHA: Puffed Rice (Murra)", hi: "30. कनवलगिरी आशा: मुर्रा (लाई) इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 60, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA30", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA31", block: "Udaipur", gp: "Jajga", en: "31. Jajga AASHA: Fly Ash Brick Unit", hi: "31. जजगा आशा: फ्लाई ऐश ईंट इकाई", unitType: "Bricks", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA31", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "ASHA32", block: "Udaipur", gp: "Jajga", en: "32. Jajga AASHA: Chain Link Fencing Wire", hi: "32. जजगा आशा: चेन लिंक फेंसिंग तार", unitType: "Rolls", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA32", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" }
 ];
 
 const MASTER_CHECKLIST_ITEMS = [
@@ -826,7 +826,7 @@ function buildDefaultAccounts() {
   list.push(
     { userId: "DMMU26", role: "officer", designation: "District Officer (DMMU)", name: "District Mission Manager (Surguja)", shgName: "DMMU Surguja NRLM", mobile: "9425200901", block: "ALL", unitId: "ALL", photo: "", plainHint: "dmmu123", passHash: "" },
     { userId: "CEOZP26", role: "officer", designation: "CEO Zilla Panchayat", name: "CEO Zilla Panchayat Surguja", shgName: "Zilla Panchayat Surguja", mobile: "9425200902", block: "ALL", unitId: "ALL", photo: "", plainHint: "ceozp123", passHash: "" },
-    { userId: "DEV2026", role: "dev", designation: "Developer", name: "System Developer & Architect", shgName: "Surguja ASHA Technical Team", mobile: "9425200999", block: "ALL", unitId: "ALL", photo: "", plainHint: "dev123", passHash: "" }
+    { userId: "DEV2026", role: "dev", designation: "Developer", name: "System Developer & Architect", shgName: "Surguja AASHA Technical Team", mobile: "9425200999", block: "ALL", unitId: "ALL", photo: "", plainHint: "dev123", passHash: "" }
   );
   return list;
 }
@@ -1426,7 +1426,7 @@ async function enrollDeviceBiometric() {
       const cred = await navigator.credentials.create({
         publicKey: {
           challenge,
-          rp: { name: "Surguja ASHA Portal" },
+          rp: { name: "Atal Aajeevika Samriddhi Haat (AASHA)" },
           user: { id: userIdBytes, name: currentUser.userId, displayName: currentUser.name },
           pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
           authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
@@ -1531,7 +1531,7 @@ function populateSignUpUnits() {
   const sel = document.getElementById("su-unit");
   const units = vault.units.filter(u => u.block === blockVal);
   sel.innerHTML = units.map(u => `<option value="${u.id}">${escapeHTML(lang === "hi" ? u.hi : u.en)}</option>`).join("") +
-    `<option value="__NEW__">${lang === "hi" ? "+ नया ASHA केंद्र जोड़ें (District Code आवश्यक)" : "+ Register New ASHA Center (District Code Req.)"}</option>`;
+    `<option value="__NEW__">${lang === "hi" ? "+ नया AASHA केंद्र जोड़ें (District Code आवश्यक)" : "+ Register New AASHA Center (District Code Req.)"}</option>`;
   toggleNewUnitInput();
 }
 
@@ -1600,13 +1600,13 @@ async function handleFirstTimeSignUp(ev) {
     shgName = sanitizeInput(document.getElementById("su-shgname").value) || `${block} Mahila SHG`;
     if (unitId === "__NEW__") {
       if (inviteCode !== DISTRICT_OFFICER_SIGNUP_CODE) {
-        showToast(lang === "hi" ? "नया ASHA केंद्र जोड़ने के लिए जिला सत्यापन कोड आवश्यक है" : "District Verification Code required for new ASHA center", true);
+        showToast(lang === "hi" ? "नया AASHA केंद्र जोड़ने के लिए जिला सत्यापन कोड आवश्यक है" : "District Verification Code required for new AASHA center", true);
         return;
       }
       const newUnitName = sanitizeInput(document.getElementById("su-new-unit-name").value);
       const newUnitGP = sanitizeInput(document.getElementById("su-new-unit-gp").value);
       if (!newUnitName || !newUnitGP) {
-        showToast(lang === "hi" ? "कृपया नई ASHA इकाई व ग्राम पंचायत का नाम भरें" : "Enter new ASHA unit name and Gram Panchayat", true);
+        showToast(lang === "hi" ? "कृपया नई AASHA इकाई व ग्राम पंचायत का नाम भरें" : "Enter new AASHA unit name and Gram Panchayat", true);
         return;
       }
       const nextNum = vault.units.length + 1;
@@ -1784,9 +1784,9 @@ function applyLanguageStaticLabels() {
   const isHi = lang === "hi";
   document.getElementById("auth-lang-btn").textContent = isHi ? "English" : "हिन्दी";
   document.getElementById("hdr-lang-btn").textContent = isHi ? "English" : "हिन्दी";
-  document.getElementById("auth-title").textContent = isHi ? "अटल समृद्धि हाट योजना (ASHA) - सरगुजा" : "Atal Samriddhi Haat Yojana (ASHA) - Surguja";
-  document.getElementById("auth-subtitle").textContent = isHi ? "बिना सर्वर एवं शून्य लागत एन्क्रिप्टेड वेब पोर्टल व मोबाइल ऐप" : "Zero-Server & Zero-Cost Encrypted Web Portal & Mobile App";
-  document.getElementById("hdr-title").textContent = isHi ? "अटल समृद्धि हाट योजना (ASHA) - सरगुजा" : "Atal Samriddhi Haat Yojana (ASHA) - Surguja";
+  document.getElementById("auth-title").textContent = isHi ? "अटल आजीविका समृद्धि हाट (आशा — आशा से आत्मनिर्भरता)" : "Atal Aajeevika Samriddhi Haat (AASHA — AASHA se Aatmanirbharta)";
+  document.getElementById("auth-subtitle").textContent = isHi ? "जिला सरगुजा • बिना सर्वर एवं शून्य लागत एन्क्रिप्टेड वेब पोर्टल व मोबाइल ऐप" : "District Surguja • Zero-Server & Zero-Cost Encrypted Web Portal & Mobile App";
+  document.getElementById("hdr-title").textContent = isHi ? "अटल आजीविका समृद्धि हाट (आशा — आशा से आत्मनिर्भरता)" : "Atal Aajeevika Samriddhi Haat (AASHA — AASHA se Aatmanirbharta)";
   document.getElementById("tab-auth-signin").textContent = isHi ? "🔐 साइन इन" : "🔐 Sign In";
   document.getElementById("tab-auth-signup").textContent = isHi ? "✨ नया पंजीयन" : "✨ First-Time Sign Up";
   document.getElementById("lbl-signin-role").textContent = isHi ? "1. पोर्टल भूमिका चुनें *" : "1. Select Portal Role *";
@@ -1803,7 +1803,7 @@ function applyLanguageStaticLabels() {
   document.getElementById("btn-ql-usepass").textContent = isHi ? "🔑 पासवर्ड से खोलें / पिन बदलें" : "🔑 Use Password / Reset PIN";
   document.getElementById("btn-ql-switch").textContent = isHi ? "🔄 खाता बदलें" : "🔄 Switch User";
   document.getElementById("btn-reset-filters").textContent = isHi ? "✕ फ़िल्टर रीसेट" : "✕ Reset Filters";
-  document.getElementById("sidebar-portal-tag").textContent = isHi ? "सरगुजा ASHA पोर्टल" : "Surguja ASHA Portal";
+  document.getElementById("sidebar-portal-tag").textContent = isHi ? "सरगुजा AASHA पोर्टल" : "Surguja AASHA Portal";
   document.getElementById("dev-bar-label").textContent = isHi ? "डेवलपर दृष्टिकोण मोड:" : "Developer Perspective Mode:";
 }
 
@@ -1926,7 +1926,7 @@ function renderHeaderAndNav() {
       allowedBlocks.map(b => `<option value="${b.id}" ${globalFilterBlock === b.id ? "selected" : ""}>${lang === "hi" ? b.hi : b.en}</option>`).join("");
 
     const candidateUnits = vault.units.filter(u => (isBPO ? u.block === eff.block : (globalFilterBlock === "ALL" || u.block === globalFilterBlock)));
-    unitSel.innerHTML = `<option value="ALL">${lang === "hi" ? `सभी ASHA इकाइयाँ (${candidateUnits.length})` : `All ASHA Units (${candidateUnits.length})`}</option>` +
+    unitSel.innerHTML = `<option value="ALL">${lang === "hi" ? `सभी AASHA इकाइयाँ (${candidateUnits.length})` : `All AASHA Units (${candidateUnits.length})`}</option>` +
       candidateUnits.map(u => `<option value="${u.id}" ${globalFilterUnit === u.id ? "selected" : ""}>${escapeHTML(lang === "hi" ? u.hi : u.en)}</option>`).join("");
   }
 
@@ -2188,7 +2188,7 @@ function renderDashboardTab() {
           <button type="button" onclick="pullFromGoogleCloud(true)" class="px-2.5 py-1 rounded-full bg-white/15 hover:bg-white/25 text-[11px] font-extrabold text-white">
             🔄 ${isHi ? "लाइव डेटा रिफ्रेश" : "Refresh Cloud"}
           </button>
-          <span class="text-xs font-extrabold text-emerald-100">${units.length} ${isHi ? "ASHA इकाइयाँ" : "ASHA Units"}</span>
+          <span class="text-xs font-extrabold text-emerald-100">${units.length} ${isHi ? "AASHA इकाइयाँ" : "AASHA Units"}</span>
         </div>
       </div>
       <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
@@ -2263,7 +2263,7 @@ function renderDashboardTab() {
     </div>
 
     <div class="space-y-2">
-      <h3 class="text-xs font-extrabold">📍 ${isHi ? `ASHA केंद्र विवरण (${units.length})` : `ASHA Units Directory (${units.length})`}</h3>
+      <h3 class="text-xs font-extrabold">📍 ${isHi ? `AASHA केंद्र विवरण (${units.length})` : `AASHA Units Directory (${units.length})`}</h3>
       <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
         ${units.map(u => {
           const m = getUnitMetrics(u.id);
@@ -2329,7 +2329,7 @@ function openDrillDown(type, param = "") {
     const bUnits = units.filter(u => u.block === param);
     openUniversalModal(
       `${param} — ${isHi ? "विकासखंड विवरण" : "Block Breakdown"}`,
-      `${bUnits.length} ${isHi ? "ASHA इकाइयाँ" : "ASHA Units"}`,
+      `${bUnits.length} ${isHi ? "AASHA इकाइयाँ" : "AASHA Units"}`,
       bUnits.map(u => {
         const m = getUnitMetrics(u.id);
         return `
@@ -2430,7 +2430,7 @@ function renderStockTab() {
       <div class="civic-card p-3 sm:p-4 space-y-3">
         <div>
           <h2 class="text-sm font-extrabold">📦 ${isHi ? `समेकित स्टॉक व उत्पादन रजिस्टर (${units.length} इकाइयाँ)` : `Consolidated Stock & Production (${units.length} Units)`}</h2>
-          <p class="text-[11px] text-muted-var">${isHi ? "प्रविष्टि दर्ज करने के लिए किसी एक ASHA इकाई पर क्लिक करें" : "Click any ASHA unit below to record RM or Production entries"}</p>
+          <p class="text-[11px] text-muted-var">${isHi ? "प्रविष्टि दर्ज करने के लिए किसी एक AASHA इकाई पर क्लिक करें" : "Click any AASHA unit below to record RM or Production entries"}</p>
         </div>
 
         <!-- Mobile-First Zero-Overflow Cards (< 640px) -->
@@ -2470,7 +2470,7 @@ function renderStockTab() {
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="civic-muted text-[11px] font-extrabold">
-                <th class="px-2.5 py-2">${isHi ? "ASHA इकाई" : "ASHA Unit"}</th>
+                <th class="px-2.5 py-2">${isHi ? "AASHA इकाई" : "AASHA Unit"}</th>
                 <th class="px-2 py-2 whitespace-nowrap">RM</th>
                 <th class="px-2 py-2 whitespace-nowrap">${isHi ? "अपव्यय" : "Waste"}</th>
                 <th class="px-2 py-2 whitespace-nowrap">FG</th>
@@ -3016,7 +3016,7 @@ function renderSalesTab() {
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="civic-muted text-[11px] font-extrabold">
-                <th class="px-2.5 py-2">${isHi ? "ASHA इकाई" : "ASHA Unit"}</th>
+                <th class="px-2.5 py-2">${isHi ? "AASHA इकाई" : "AASHA Unit"}</th>
                 <th class="px-2 py-2 whitespace-nowrap">${isHi ? "बिक्री" : "Sales"}</th>
                 <th class="px-2 py-2 whitespace-nowrap">UPI QR</th>
                 <th class="px-2.5 py-2 text-right whitespace-nowrap">${isHi ? "क्रिया" : "Action"}</th>
@@ -3387,7 +3387,7 @@ function renderWeeklyTab() {
           <table class="w-full text-left border-collapse text-xs">
             <thead>
               <tr class="civic-muted text-[11px] font-extrabold">
-                <th class="p-2">${isHi ? "SHG / ASHA इकाई" : "SHG / ASHA Unit"}</th>
+                <th class="p-2">${isHi ? "SHG / AASHA इकाई" : "SHG / AASHA Unit"}</th>
                 <th class="p-2">${isHi ? "स्थिति" : "Status"}</th>
                 <th class="p-2">${isHi ? "अंतिम रिपोर्ट" : "Latest Report"}</th>
                 <th class="p-2">${isHi ? "बिक्री" : "Sales"}</th>
@@ -3520,13 +3520,13 @@ function exportSingleSHGWeeklyExcel(unitId) {
   const latest = vault.weeklyReports.filter(w => w.unitId === unitId).slice(-1)[0] || {};
   const wb = XLSX.utils.book_new();
   const rows = [
-    ["ATAL SAMRIDDHI HAAT YOJANA (ASHA) — DISTRICT SURGUJA (NRLM CHHATTISGARH)"],
+    ["ATAL AAJEEVIKA SAMRIDDHI HAAT (AASHA — AASHA SE AATMANIRBHARTA) — DISTRICT SURGUJA (NRLM CHHATTISGARH)"],
     ["SHG WEEKLY PROGRESS REPORT / साप्ताहिक प्रगति रिपोर्ट"],
     [],
     ["Particulars", "Details"],
     ["Block / विकासखंड", u.block],
     ["Gram Panchayat / ग्राम पंचायत", u.gp],
-    ["ASHA Unit / आशा इकाई", u.en],
+    ["AASHA Unit / आशा इकाई", u.en],
     ["Week Ending Date", latest.weekDate || todayISO()],
     ["Days Operated (0-7)", latest.daysOperated ?? 0],
     ["Active SHG Members", latest.activeMembers ?? 0],
@@ -3543,7 +3543,7 @@ function exportSingleSHGWeeklyExcel(unitId) {
   const ws = XLSX.utils.aoa_to_sheet(rows);
   ws["!cols"] = [{ wch: 36 }, { wch: 38 }];
   XLSX.utils.book_append_sheet(wb, ws, "Weekly_Report");
-  XLSX.writeFile(wb, `${u.id}_Weekly_Report_${todayISO()}.xlsx`);
+  XLSX.writeFile(wb, `${u.id}_AASHA_Weekly_Report_${todayISO()}.xlsx`);
   showToast(lang === "hi" ? "SHG Excel (.xlsx) डाउनलोड हो गया" : "SHG Excel (.xlsx) downloaded");
 }
 
@@ -3576,7 +3576,7 @@ function openMergeMoveActivityModal(sourceUnitId) {
         <input type="text" id="act-name" required placeholder="${isHi ? "उदा. पैकेजिंग / मिलेट प्रसंस्करण" : "e.g. Packaging / Millet Processing"}" class="w-full px-3 py-2 civic-input font-semibold" />
       </div>
       <div id="act-target-wrap" class="hidden">
-        <label class="block font-bold mb-1">${isHi ? "लक्ष्य ASHA इकाई चुनें (किस इकाई में मर्ज/मूव करना है) *" : "Target ASHA Unit (Merge/Move Into) *"}</label>
+        <label class="block font-bold mb-1">${isHi ? "लक्ष्य AASHA इकाई चुनें (किस इकाई में मर्ज/मूव करना है) *" : "Target AASHA Unit (Merge/Move Into) *"}</label>
         <select id="act-target-unit" class="w-full px-3 py-2 civic-input font-bold">
           ${otherUnits.map(ou => `<option value="${ou.id}">${escapeHTML(ou.id)} — ${escapeHTML(ou.en)}</option>`).join("")}
         </select>
@@ -3651,7 +3651,7 @@ function renderChecklistTab() {
           <table class="w-full text-left border-collapse text-[11px] sm:text-xs">
             <thead>
               <tr class="civic-muted text-[10px] sm:text-[11px] font-extrabold">
-                <th class="p-2">${isHi ? "ASHA इकाई" : "ASHA Unit"}</th>
+                <th class="p-2">${isHi ? "AASHA इकाई" : "AASHA Unit"}</th>
                 <th class="p-2">${isHi ? "चरण" : "Phase"}</th>
                 <th class="p-2">${isHi ? "पूर्णता" : "Readiness"}</th>
                 <th class="p-2 text-right">${isHi ? "क्रिया" : "Action"}</th>
@@ -3722,7 +3722,7 @@ function renderChecklistTab() {
         <div>
           <label class="block font-bold mb-1 text-sec-var">${isHi ? "संचालन मॉडल (Operating Model)" : "Operating Model"}</label>
           <select onchange="updateUnitModel('${u.id}', this.value)" class="w-full px-3 py-2 civic-input font-bold">
-            <option value="Standard" ${u.model === "Standard" ? "selected" : ""}>Standard ASHA Shed</option>
+            <option value="Standard" ${u.model === "Standard" ? "selected" : ""}>Standard AASHA Shed</option>
             <option value="Scale-Up" ${u.model === "Scale-Up" ? "selected" : ""}>Scale-Up Cluster Model</option>
             <option value="Work From Home" ${u.model === "Work From Home" ? "selected" : ""}>Work From Home (Home-Based)</option>
           </select>
@@ -3803,7 +3803,7 @@ function openAddMilestoneModal() {
   const isHi = lang === "hi";
   openUniversalModal(
     isHi ? "+ नया चेकलिस्ट बिंदु जोड़ें" : "+ Add Custom Checklist Milestone",
-    isHi ? "सभी ASHA इकाइयों में जुड़ेगा" : "Applies across all ASHA units",
+    isHi ? "सभी AASHA इकाइयों में जुड़ेगा" : "Applies across all AASHA units",
     `<form onsubmit="saveCustomMilestone(event)" class="space-y-3">
       <div>
         <label class="block font-bold mb-1">${isHi ? "बिंदु शीर्षक (English) *" : "Milestone Title (English) *"}</label>
@@ -3856,7 +3856,7 @@ function toggleCloudSyncPanel() {
 function openAddUnitModal() {
   const isHi = lang === "hi";
   openUniversalModal(
-    isHi ? "+ नई ASHA इकाई जोड़ें (DMMU / CEO / Dev)" : "+ Add New ASHA Unit (DMMU / CEO / Dev)",
+    isHi ? "+ नई AASHA इकाई जोड़ें (DMMU / CEO / Dev)" : "+ Add New AASHA Unit (DMMU / CEO / Dev)",
     isHi ? "सरगुजा जिला इकाई सूची व Google Sheet में जुड़ेगी" : "Syncs to all devices & Google Sheet",
     `<form onsubmit="handleAddUnit(event)" class="space-y-3">
       <div>
@@ -4002,7 +4002,7 @@ function renderSettingsTab() {
       <div class="civic-card p-4 space-y-3 border-l-4" style="border-left-color: var(--civic-emerald);">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-xs sm:text-sm font-extrabold">🏗️ ${isHi ? "ASHA इकाई जोड़ें या हटाएं (DMMU / CEO ZP / Dev)" : "Add or Remove a Unit (DMMU / CEO ZP / Dev)"}</h3>
+            <h3 class="text-xs sm:text-sm font-extrabold">🏗️ ${isHi ? "AASHA इकाई जोड़ें या हटाएं (DMMU / CEO ZP / Dev)" : "Add or Remove a Unit (DMMU / CEO ZP / Dev)"}</h3>
             <p class="text-[11px] text-muted-var">${isHi ? `सक्रिय इकाइयाँ: ${vault.units.length} • परिवर्तन सहेजने हेतु फिंगरप्रिंट/PIN आवश्यक` : `Active Units: ${vault.units.length} • Fingerprint/PIN required to save changes`}</p>
           </div>
           <button type="button" onclick="toggleUnitMgrPanel()" class="px-3 py-2 btn-civic bg-civic-teal text-[11px]">
@@ -4013,7 +4013,7 @@ function renderSettingsTab() {
         ${showUnitMgrPanel ? `
           <div class="pt-2 border-t space-y-2.5" style="border-color: var(--border-subtle);">
             <div class="flex justify-end">
-              <button type="button" onclick="openAddUnitModal()" class="px-3 py-2 btn-civic bg-civic-emerald text-[11px]">+ ${isHi ? "नई ASHA इकाई जोड़ें" : "Add New Unit"}</button>
+              <button type="button" onclick="openAddUnitModal()" class="px-3 py-2 btn-civic bg-civic-emerald text-[11px]">+ ${isHi ? "नई AASHA इकाई जोड़ें" : "Add New Unit"}</button>
             </div>
             <div class="max-h-56 overflow-y-auto space-y-1.5 pr-1 text-xs">
               ${vault.units.map(u => `
@@ -4596,7 +4596,7 @@ function export7SheetMasterExcel() {
     ...vault.auditLogs.filter(a => a.category !== "SHG").map(a => [a.sysStamp, a.actorId, a.actorRole, a.unitId, sanitizeExcelCell(a.action)])];
   XLSX.utils.book_append_sheet(wb, XLSX.utils.aoa_to_sheet(s7), "7_District_Admin_Audit_Log");
 
-  XLSX.writeFile(wb, `Surguja_ASHA_Master_Workbook_${todayISO()}.xlsx`);
+  XLSX.writeFile(wb, `Surguja_AASHA_Master_Workbook_${todayISO()}.xlsx`);
   showToast(lang === "hi" ? "7-शीट मास्टर Excel डाउनलोड हो गया" : "7-Sheet Master Excel downloaded");
 }
 
@@ -4605,7 +4605,7 @@ async function downloadEncryptedBackup() {
   const blob = new Blob([encStr], { type: "application/json" });
   const a = document.createElement("a");
   a.href = URL.createObjectURL(blob);
-  a.download = `Surguja_ASHA_Encrypted_Vault_${todayISO()}.json`;
+  a.download = `Surguja_AASHA_Encrypted_Vault_${todayISO()}.json`;
   a.click();
   showToast(lang === "hi" ? "AES-256 एन्क्रिप्टेड बैकअप डाउनलोड हो गया" : "AES-256 encrypted backup downloaded");
 }
@@ -4649,7 +4649,7 @@ async function shareUniversalText(title, text) {
 function shareUnitSummary(unitId) {
   const u = vault.units.find(x => x.id === unitId);
   const m = getUnitMetrics(unitId);
-  const msg = `ASHA Surguja Report (${todayISO()})\nUnit: ${u.en} (${u.block})\nRM Stock: ${m.rmAvailable} ${u.unitType}\nFG Stock: ${m.fgAvailable} ${u.unitType}\nTotal Sales: ${formatINR(m.totalSales)}\nWastage: ${m.wastagePct}% | Checklist: ${m.checklistPct}%`;
+  const msg = `Atal Aajeevika Samriddhi Haat (AASHA) Report (${todayISO()})\nUnit: ${u.en} (${u.block})\nRM Stock: ${m.rmAvailable} ${u.unitType}\nFG Stock: ${m.fgAvailable} ${u.unitType}\nTotal Sales: ${formatINR(m.totalSales)}\nWastage: ${m.wastagePct}% | Checklist: ${m.checklistPct}%`;
   shareUniversalText(u.en, msg);
 }
 
@@ -4657,8 +4657,8 @@ function shareWeeklyReportItem(wrId) {
   const r = vault.weeklyReports.find(x => x.id === wrId);
   if (!r) return;
   const u = vault.units.find(x => x.id === r.unitId);
-  const msg = `ASHA Weekly Report (${formatDateDisplay(r.weekDate)})\nUnit: ${u ? u.en : r.unitId}\nDays: ${r.daysOperated} | Members: ${r.activeMembers}\nClosing RM: ${r.rmClosing} | Closing FG: ${r.fgClosing}\nTotal Sales: ${formatINR(r.salesTotal)} | Credit: ${formatINR(r.creditPending)}\nFacility: ${r.facilityStatus}`;
-  shareUniversalText("ASHA Weekly Report", msg);
+  const msg = `AASHA Weekly Report (${formatDateDisplay(r.weekDate)})\nUnit: ${u ? u.en : r.unitId}\nDays: ${r.daysOperated} | Members: ${r.activeMembers}\nClosing RM: ${r.rmClosing} | Closing FG: ${r.fgClosing}\nTotal Sales: ${formatINR(r.salesTotal)} | Credit: ${formatINR(r.creditPending)}\nFacility: ${r.facilityStatus}`;
+  shareUniversalText("AASHA Weekly Report", msg);
 }
 
 // ============================================================================
