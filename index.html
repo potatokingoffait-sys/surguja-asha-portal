@@ -326,9 +326,17 @@
         </form>
       </div>
 
-      <!-- FIRST-TIME SIGN UP PANEL -->
+      <!-- FIRST-TIME SIGN UP PANEL (WITH PREFERRED LANGUAGE CHOICE) -->
       <div id="panel-signup" class="hidden p-4 space-y-3 text-xs max-h-[75dvh] overflow-y-auto">
         <form onsubmit="handleFirstTimeSignUp(event)" class="space-y-2.5">
+          <div>
+            <label id="lbl-su-lang" class="block font-bold mb-1 text-sec-var">भाषा चुनें (Preferred Language) *</label>
+            <select id="su-lang" onchange="onSignUpLangChange(this.value)" class="w-full px-3 py-2 civic-input font-bold">
+              <option value="hi">हिन्दी (Hindi)</option>
+              <option value="en">English</option>
+            </select>
+          </div>
+
           <div>
             <label id="lbl-su-role" class="block font-bold mb-1 text-sec-var">1. पंजीयन श्रेणी *</label>
             <select id="su-role" onchange="toggleSignUpFields()" class="w-full px-3 py-2 civic-input font-bold">
@@ -432,13 +440,13 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 3. CLEAN HEADER & GLOBAL BLOCK/UNIT FILTERS (HIDDEN FOR SHG ROLE)     -->
+  <!-- 3. OFFICER HEADER & GLOBAL BLOCK/UNIT FILTERS (HIDDEN FOR SHG ROLE)   -->
   <!-- ===================================================================== -->
-  <header class="bg-civic-teal px-3.5 pb-3 safe-top shadow-sm shrink-0 z-30 space-y-2">
+  <header id="app-top-header" class="bg-civic-teal px-3.5 pb-3 safe-top shadow-sm shrink-0 z-30 space-y-2">
     <div class="flex items-center justify-between gap-2">
-      <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-white/15 text-emerald-100 border border-white/20 whitespace-nowrap">
-        <span class="w-1.5 h-1.5 rounded-full bg-emerald-300 shrink-0"></span>
-        <span id="hdr-net-text">Cloud Sync • AES-256</span>
+      <span id="hdr-net-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-extrabold bg-white/15 text-emerald-100 border border-white/20 whitespace-nowrap">
+        <span id="hdr-net-dot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+        <span id="hdr-net-text">Online • Cloud Sync • AES-256</span>
       </span>
 
       <div class="flex items-center gap-1.5 shrink-0">
@@ -859,7 +867,8 @@ function buildSeedState() {
       activeSessionUserId: "",
       pinHash: "",
       credentialId: "",
-      themeMode: "system"
+      themeMode: "system",
+      lang: "hi"
     },
     snoozedExpiryUntil: 0,
     cloudConfig: {
@@ -888,7 +897,8 @@ async function loadVault() {
       if (dec && Array.isArray(dec.units) && Array.isArray(dec.accounts)) {
         if (!dec.cloudConfig) dec.cloudConfig = { appsScriptUrl: DEFAULT_APPS_SCRIPT_URL, masterSheetUrl: "", lastSyncedAt: "" };
         if (!dec.cloudConfig.appsScriptUrl) dec.cloudConfig.appsScriptUrl = DEFAULT_APPS_SCRIPT_URL;
-        if (!dec.deviceSecurity) dec.deviceSecurity = { rememberedUserId: "", activeSessionUserId: "", pinHash: "", credentialId: "", themeMode: "system" };
+        if (!dec.deviceSecurity) dec.deviceSecurity = { rememberedUserId: "", activeSessionUserId: "", pinHash: "", credentialId: "", themeMode: "system", lang: "hi" };
+        if (!dec.deviceSecurity.lang) dec.deviceSecurity.lang = "hi";
         if (!dec.recentFormPrefs) dec.recentFormPrefs = {};
         if (!Array.isArray(dec.blockedUsers)) dec.blockedUsers = [];
         if (!Array.isArray(dec.deletedIds)) dec.deletedIds = [];
@@ -1342,7 +1352,7 @@ function switchToFullPasswordLogin(hideReturn = false) {
 }
 
 async function switchAccountCompletely() {
-  vault.deviceSecurity = { rememberedUserId: "", activeSessionUserId: "", pinHash: "", credentialId: "", themeMode };
+  vault.deviceSecurity = { rememberedUserId: "", activeSessionUserId: "", pinHash: "", credentialId: "", themeMode, lang };
   await saveVault();
   document.getElementById("signin-userid").value = "";
   document.getElementById("signin-pass").value = "";
@@ -1484,8 +1494,14 @@ function switchAuthTab(tab) {
     ? "py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 transition"
     : "py-2 rounded-lg text-xs font-extrabold text-white/90 hover:text-white transition";
   if (!isSignIn) {
+    const suLangSel = document.getElementById("su-lang");
+    if (suLangSel) suLangSel.value = lang;
     populateSignUpBlocks();
   }
+}
+
+function onSignUpLangChange(val) {
+  setLanguage(val);
 }
 
 function selectLoginRole(role) {
@@ -1573,6 +1589,9 @@ function handleSignUpPhoto(ev) {
 
 async function handleFirstTimeSignUp(ev) {
   ev.preventDefault();
+  const chosenLang = document.getElementById("su-lang") ? document.getElementById("su-lang").value : lang;
+  await setLanguage(chosenLang);
+
   const role = document.getElementById("su-role").value;
   const name = sanitizeInput(document.getElementById("su-name").value);
   const mobile = sanitizeInput(document.getElementById("su-mobile").value);
@@ -1633,6 +1652,7 @@ async function handleFirstTimeSignUp(ev) {
 
   const newAcc = {
     userId, role, designation, name, shgName, mobile, block, unitId,
+    preferredLang: chosenLang,
     photo: pendingSignUpPhoto, plainHint: pass, passHash: await sha256Hex(pass)
   };
   vault.accounts.push(newAcc);
@@ -1702,8 +1722,14 @@ async function completeLogin(acc, promptPinAfter) {
   showUserBlockPanel = false;
   showCloudSyncPanel = false;
 
+  if (acc.preferredLang && (acc.preferredLang === "hi" || acc.preferredLang === "en")) {
+    lang = acc.preferredLang;
+    applyLanguageStaticLabels();
+  }
+
   vault.deviceSecurity.rememberedUserId = acc.userId;
   vault.deviceSecurity.activeSessionUserId = acc.userId;
+  vault.deviceSecurity.lang = lang;
 
   if (acc.role === "shg") {
     globalFilterBlock = acc.block;
@@ -1742,6 +1768,7 @@ async function lockSessionNow() {
   if (systemClockTimer) clearInterval(systemClockTimer);
   document.getElementById("signin-pass").value = "";
   document.getElementById("dev-perspective-bar").classList.add("hidden");
+  document.getElementById("app-top-header").classList.remove("hidden");
 
   if (vault.deviceSecurity && vault.deviceSecurity.pinHash) {
     showQuickLockScreen();
@@ -1774,10 +1801,21 @@ function startLiveSystemClock() {
 // ============================================================================
 // SECTION G: LANGUAGE, NAVIGATION & GLOBAL FILTERS
 // ============================================================================
-function toggleLang() {
-  lang = lang === "hi" ? "en" : "hi";
+async function setLanguage(newLang) {
+  lang = newLang === "en" ? "en" : "hi";
+  if (vault && vault.deviceSecurity) {
+    vault.deviceSecurity.lang = lang;
+  }
+  if (currentUser) {
+    currentUser.preferredLang = lang;
+  }
+  if (vault) await saveVault();
   applyLanguageStaticLabels();
   if (currentUser) renderAll();
+}
+
+function toggleLang() {
+  setLanguage(lang === "hi" ? "en" : "hi");
 }
 
 function applyLanguageStaticLabels() {
@@ -1894,27 +1932,36 @@ function renderHeaderAndNav() {
     devBar.classList.add("hidden");
   }
 
-  const av = document.getElementById("hdr-avatar");
-  if (eff.photo) {
-    av.innerHTML = `<img src="${escapeHTML(eff.photo)}" alt="" class="w-full h-full object-cover" />`;
-  } else {
-    av.textContent = eff.userId;
-  }
-  document.getElementById("hdr-role-badge").textContent = eff.designation;
-  document.getElementById("hdr-user-meta").textContent = `${eff.name} • ${eff.shgName}`;
-
-  const online = navigator.onLine;
-  document.getElementById("hdr-net-text").textContent = online ? "Cloud Sync • AES-256" : "Offline • AES-256";
-
-  const filterBar = document.getElementById("global-filter-bar");
-  const blockSel = document.getElementById("filter-block");
-  const unitSel = document.getElementById("filter-unit");
+  const topHeader = document.getElementById("app-top-header");
   const isSHG = eff.role === "shg";
-  const isBPO = eff.designation === "Block Officer (BPO)" && eff.block !== "ALL";
 
   if (isSHG) {
-    if (filterBar) filterBar.classList.add("hidden");
+    if (topHeader) topHeader.classList.add("hidden");
   } else {
+    if (topHeader) topHeader.classList.remove("hidden");
+    const av = document.getElementById("hdr-avatar");
+    if (eff.photo) {
+      av.innerHTML = `<img src="${escapeHTML(eff.photo)}" alt="" class="w-full h-full object-cover" />`;
+    } else {
+      av.textContent = eff.userId;
+    }
+    document.getElementById("hdr-role-badge").textContent = eff.designation;
+    document.getElementById("hdr-user-meta").textContent = `${eff.name} • ${eff.shgName}`;
+
+    const online = navigator.onLine;
+    const netDot = document.getElementById("hdr-net-dot");
+    if (netDot) {
+      netDot.className = `w-2 h-2 rounded-full shrink-0 ${online ? "bg-emerald-400" : "bg-red-500"}`;
+    }
+    document.getElementById("hdr-net-text").textContent = online
+      ? (lang === "hi" ? "ऑनलाइन • Cloud Sync • AES-256" : "Online • Cloud Sync • AES-256")
+      : (lang === "hi" ? "ऑफ़लाइन • AES-256" : "Offline • AES-256");
+
+    const filterBar = document.getElementById("global-filter-bar");
+    const blockSel = document.getElementById("filter-block");
+    const unitSel = document.getElementById("filter-unit");
+    const isBPO = eff.designation === "Block Officer (BPO)" && eff.block !== "ALL";
+
     if (filterBar) filterBar.classList.remove("hidden");
     blockSel.disabled = isBPO;
     unitSel.disabled = false;
@@ -3833,7 +3880,7 @@ async function saveCustomMilestone(ev) {
 }
 
 // ============================================================================
-// SECTION N: TAB 5 — SETTINGS (SHG UNIT PROFILE + COLLAPSED PANELS + GATE)
+// SECTION N: TAB 5 — SETTINGS (SHG PROFILE, ONLINE/OFFLINE STATUS, LANG, LOCK)
 // ============================================================================
 function toggleUnitMgrPanel() {
   showUnitMgrPanel = !showUnitMgrPanel;
@@ -3944,6 +3991,7 @@ function renderSettingsTab() {
   const hasPin = !!ds.pinHash;
   const hasBio = !!ds.credentialId;
   const activeUrl = (vault.cloudConfig && vault.cloudConfig.appsScriptUrl) || DEFAULT_APPS_SCRIPT_URL;
+  const online = navigator.onLine;
 
   const visibleAuditLogs = eff.role === "shg"
     ? vault.auditLogs.filter(log => log.category === "SHG" && log.unitId === eff.unitId)
@@ -3963,8 +4011,11 @@ function renderSettingsTab() {
     if (uObj) {
       shgProfileHTML = `
         <div class="civic-card p-4 space-y-2.5 border-l-4" style="border-left-color: var(--civic-teal);">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-sm font-extrabold">🏢 ${isHi ? "पंजीकृत AASHA इकाई विवरण" : "Registered AASHA Unit Details"}</h2>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-extrabold">🏢 ${isHi ? "अटल आजीविका समृद्धि हाट (आशा) — इकाई प्रोफ़ाइल" : "Atal Aajeevika Samriddhi Haat (AASHA) — Unit Profile"}</h2>
+              <p class="text-[10px] text-muted-var">${isHi ? "आशा से आत्मनिर्भरता • जिला सरगुजा NRLM" : "AASHA se Aatmanirbharta • District Surguja NRLM"}</p>
+            </div>
             <span class="px-2.5 py-0.5 rounded-full bg-civic-teal text-white text-[10px] font-extrabold">${escapeHTML(uObj.id)} • ${escapeHTML(uObj.phase)}</span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
@@ -3973,7 +4024,7 @@ function renderSettingsTab() {
               <div class="font-extrabold mt-0.5">${escapeHTML(isHi ? bObj.hi : bObj.en)} • ${escapeHTML(uObj.gp)}</div>
             </div>
             <div class="p-2.5 rounded-xl civic-muted">
-              <div class="text-[10px] text-muted-var font-bold">${isHi ? "पंजीकृत SHG व सखी" : "Registered SHG & Sakhi"}</div>
+              <div class="text-[10px] text-muted-var font-bold">${isHi ? "पंजीकृत SHG व उद्योग सखी" : "Registered SHG & Udyog Sakhi"}</div>
               <div class="font-extrabold mt-0.5">${escapeHTML(eff.shgName)} (${escapeHTML(eff.name)})</div>
             </div>
             <div class="p-2.5 rounded-xl civic-muted sm:col-span-2">
@@ -3989,6 +4040,34 @@ function renderSettingsTab() {
 
   return `
     ${shgProfileHTML}
+
+    <!-- Cloud Sync Status (Green when Online, Red when Offline) + Language & Lock/Logout -->
+    <div class="civic-card p-4 space-y-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-extrabold ${online ? "bg-civic-emerald text-white" : "bg-civic-crimson text-white"}">
+          <span class="w-2.5 h-2.5 rounded-full ${online ? "bg-emerald-200" : "bg-red-200"} shrink-0"></span>
+          <span>${online ? (isHi ? "ऑनलाइन • Cloud Sync सक्रिय • AES-256" : "Online • Cloud Sync Active • AES-256") : (isHi ? "ऑफ़लाइन • लोकल वॉल्ट सुरक्षित • AES-256" : "Offline • Local Vault Encrypted • AES-256")}</span>
+        </div>
+        <button type="button" onclick="pullFromGoogleCloud(true)" class="px-3 py-1.5 btn-civic civic-muted text-[11px]">
+          🔄 ${isHi ? "अभी सिंक करें" : "Sync Now"}
+        </button>
+      </div>
+
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+        <div>
+          <label class="block text-[11px] font-bold mb-1 text-sec-var">🌐 ${isHi ? "पोर्टल भाषा (App Language)" : "Portal Language"}</label>
+          <select onchange="setLanguage(this.value)" class="w-full px-3 py-2 civic-input font-bold text-xs">
+            <option value="hi" ${lang === "hi" ? "selected" : ""}>हिन्दी (Hindi)</option>
+            <option value="en" ${lang === "en" ? "selected" : ""}>English</option>
+          </select>
+        </div>
+        <div class="flex flex-col justify-end">
+          <button type="button" onclick="lockSessionNow()" class="w-full py-2.5 btn-civic bg-civic-crimson text-xs">
+            🔒 ${isHi ? "स्क्रीन लॉक / लॉग आउट (Lock / Logout)" : "Lock Screen / Logout"}
+          </button>
+        </div>
+      </div>
+    </div>
 
     <div class="civic-card p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
@@ -4287,6 +4366,14 @@ window.addEventListener("online", () => {
   if (currentUser && vault) {
     fullTwoWayCloudSync(false);
     renderHeaderAndNav();
+    if (activeTab === "settings") renderAll();
+  }
+});
+
+window.addEventListener("offline", () => {
+  if (currentUser && vault) {
+    renderHeaderAndNav();
+    if (activeTab === "settings") renderAll();
   }
 });
 
@@ -4723,6 +4810,7 @@ function renderAll() {
 async function initASHAApp() {
   vault = await loadVault();
   themeMode = (vault.deviceSecurity && vault.deviceSecurity.themeMode) || "system";
+  lang = (vault.deviceSecurity && vault.deviceSecurity.lang) || "hi";
   applyTheme();
   applyLanguageStaticLabels();
   selectLoginRole("shg");
@@ -4772,4 +4860,3 @@ window.initASHAApp = initASHAApp;
 </script>
 </body>
 </html>
-
