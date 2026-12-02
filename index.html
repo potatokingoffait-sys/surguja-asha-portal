@@ -432,7 +432,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- 3. CLEAN HEADER & GLOBAL BLOCK/UNIT FILTERS                         -->
+  <!-- 3. CLEAN HEADER & GLOBAL BLOCK/UNIT FILTERS (HIDDEN FOR SHG ROLE)     -->
   <!-- ===================================================================== -->
   <header class="bg-civic-teal px-3.5 pb-3 safe-top shadow-sm shrink-0 z-30 space-y-2">
     <div class="flex items-center justify-between gap-2">
@@ -1906,19 +1906,16 @@ function renderHeaderAndNav() {
   const online = navigator.onLine;
   document.getElementById("hdr-net-text").textContent = online ? "Cloud Sync • AES-256" : "Offline • AES-256";
 
+  const filterBar = document.getElementById("global-filter-bar");
   const blockSel = document.getElementById("filter-block");
   const unitSel = document.getElementById("filter-unit");
   const isSHG = eff.role === "shg";
   const isBPO = eff.designation === "Block Officer (BPO)" && eff.block !== "ALL";
 
   if (isSHG) {
-    const bObj = BLOCKS.find(b => b.id === eff.block) || { en: eff.block, hi: eff.block };
-    blockSel.innerHTML = `<option value="${escapeHTML(eff.block)}">${escapeHTML(lang === "hi" ? bObj.hi : bObj.en)}</option>`;
-    blockSel.disabled = true;
-    const uObj = vault.units.find(x => x.id === eff.unitId);
-    unitSel.innerHTML = uObj ? `<option value="${escapeHTML(uObj.id)}">${escapeHTML(lang === "hi" ? uObj.hi : uObj.en)}</option>` : "";
-    unitSel.disabled = true;
+    if (filterBar) filterBar.classList.add("hidden");
   } else {
+    if (filterBar) filterBar.classList.remove("hidden");
     blockSel.disabled = isBPO;
     unitSel.disabled = false;
     const allowedBlocks = isBPO ? BLOCKS.filter(b => b.id === eff.block) : BLOCKS;
@@ -3836,7 +3833,7 @@ async function saveCustomMilestone(ev) {
 }
 
 // ============================================================================
-// SECTION N: TAB 5 — SETTINGS (COLLAPSED PANELS + BIOMETRIC/PIN AUTH GATE)
+// SECTION N: TAB 5 — SETTINGS (SHG UNIT PROFILE + COLLAPSED PANELS + GATE)
 // ============================================================================
 function toggleUnitMgrPanel() {
   showUnitMgrPanel = !showUnitMgrPanel;
@@ -3959,7 +3956,40 @@ function renderSettingsTab() {
     { id: "contrast", label: isHi ? "⚡ हाई-कंट्रास्ट" : "⚡ High-Contrast" }
   ];
 
+  let shgProfileHTML = "";
+  if (eff.role === "shg") {
+    const uObj = vault.units.find(x => x.id === eff.unitId);
+    const bObj = BLOCKS.find(b => b.id === eff.block) || { en: eff.block, hi: eff.block };
+    if (uObj) {
+      shgProfileHTML = `
+        <div class="civic-card p-4 space-y-2.5 border-l-4" style="border-left-color: var(--civic-teal);">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-sm font-extrabold">🏢 ${isHi ? "पंजीकृत AASHA इकाई विवरण" : "Registered AASHA Unit Details"}</h2>
+            <span class="px-2.5 py-0.5 rounded-full bg-civic-teal text-white text-[10px] font-extrabold">${escapeHTML(uObj.id)} • ${escapeHTML(uObj.phase)}</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+            <div class="p-2.5 rounded-xl civic-muted">
+              <div class="text-[10px] text-muted-var font-bold">${isHi ? "विकासखंड व ग्राम पंचायत" : "Block & Gram Panchayat"}</div>
+              <div class="font-extrabold mt-0.5">${escapeHTML(isHi ? bObj.hi : bObj.en)} • ${escapeHTML(uObj.gp)}</div>
+            </div>
+            <div class="p-2.5 rounded-xl civic-muted">
+              <div class="text-[10px] text-muted-var font-bold">${isHi ? "पंजीकृत SHG व सखी" : "Registered SHG & Sakhi"}</div>
+              <div class="font-extrabold mt-0.5">${escapeHTML(eff.shgName)} (${escapeHTML(eff.name)})</div>
+            </div>
+            <div class="p-2.5 rounded-xl civic-muted sm:col-span-2">
+              <div class="text-[10px] text-muted-var font-bold">${isHi ? "आवंटित AASHA केंद्र व गतिविधि" : "Assigned AASHA Center & Activity"}</div>
+              <div class="font-extrabold mt-0.5 capitalize">${escapeHTML(isHi ? uObj.hi : uObj.en)}</div>
+              <div class="text-[10px] text-muted-var mt-0.5">${isHi ? "माप इकाई:" : "Unit:"} ${escapeHTML(uObj.unitType)} • UPI: ${escapeHTML(uObj.upiId)}</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+  }
+
   return `
+    ${shgProfileHTML}
+
     <div class="civic-card p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
@@ -4742,3 +4772,4 @@ window.initASHAApp = initASHAApp;
 </script>
 </body>
 </html>
+
