@@ -1,67 +1,3 @@
-const CACHE_NAME = 'surguja-aasha-offline-v10';
-const APP_SHELL_URLS = [
-  './',
-  './index.html',
-  './manifest.json'
-];
-
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL_URLS))
-  );
-  self.skipWaiting();
-});
-
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
-    )
-  );
-  self.clients.claim();
-});
-
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-
-  // Never intercept live Google Apps Script API calls
-  if (event.request.url.includes('script.google.com') || event.request.url.includes('script.googleusercontent.com')) {
-    return;
-  }
-
-  // For page navigation (opening app offline), serve cached index.html cleanly
-  if (event.request.mode === 'navigate') {
-    event.respondWith(
-      fetch(event.request)
-        .then((res) => {
-          const copy = res.clone();
-          caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy));
-          return res;
-        })
-        .catch(() => caches.match('./index.html') || caches.match('./'))
-    );
-    return;
-  }
-
-  // Cache-first for scripts, fonts, styles, and icons so offline works seamlessly
-  event.respondWith(
-    caches.match(event.request).then((cached) => {
-      if (cached) return cached;
-      return fetch(event.request)
-        .then((res) => {
-          if (res && (res.status === 200 || res.type === 'opaque')) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
-          }
-          return res;
-        })
-        .catch(() => new Response('', { status: 408 }));
-    })
-  );
-});
-
-2. Updated index.html
-Replace your index.html file with this complete code:
 <!DOCTYPE html>
 <html lang="hi" translate="no" class="notranslate" data-theme="light">
 <head>
@@ -307,7 +243,7 @@ Replace your index.html file with this complete code:
         </div>
       </div>
 
-      <!-- DEVICE SAVED ACCOUNT QUICK-UNLOCK PANEL -->
+      <!-- DEVICE SAVED ACCOUNT QUICK-UNLOCK PANEL (BIOMETRIC FIRST + INSTANT 4-DIGIT AUTO-LOGIN) -->
       <div id="panel-quicklock" class="hidden p-4 space-y-3 text-xs">
         <div class="p-3.5 rounded-2xl civic-muted flex items-center gap-3">
           <div id="ql-avatar" class="w-12 h-12 rounded-full bg-civic-teal text-amber-200 font-black text-xs flex items-center justify-center shrink-0 overflow-hidden border-2 border-emerald-500/30">
@@ -320,19 +256,18 @@ Replace your index.html file with this complete code:
           </div>
         </div>
 
-        <form onsubmit="handleQuickPinUnlock(event)" class="space-y-3">
-          <div>
-            <label id="lbl-ql-pin" class="block font-bold mb-1.5 text-center text-sec-var">4-अंकों का सुरक्षा पिन (4-Digit PIN) दर्ज करें *</label>
-            <input type="password" id="ql-pin-input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="• • • •" class="w-full px-4 py-3 civic-input text-center text-lg tracking-[0.6em] font-black" />
-          </div>
-          <button type="submit" id="btn-ql-unlock" class="w-full py-3 btn-civic bg-civic-teal text-xs shadow-sm">
-            🔓 पिन से तुरंत खोलें (Unlock with PIN)
+        <div id="ql-bio-status-box" class="hidden p-2.5 rounded-xl bg-civic-blue/10 border border-civic-blue/30 text-center space-y-2">
+          <div id="ql-bio-status-text" class="text-[11px] font-extrabold text-civic-blue">👆 फिंगरप्रिंट / Face ID की प्रतीक्षा हो रही है...</div>
+          <button type="button" onclick="triggerSavedBiometricUnlock()" id="btn-ql-bio" class="w-full py-2.5 btn-civic bg-civic-blue text-xs">
+            👆 फिंगरप्रिंट / Face ID से अनलॉक करें
           </button>
-        </form>
+        </div>
 
-        <button type="button" onclick="triggerSavedBiometricUnlock()" id="btn-ql-bio" class="w-full py-2.5 btn-civic bg-civic-blue text-xs">
-          👆 फिंगरप्रिंट / Face ID से अनलॉक करें
-        </button>
+        <div class="space-y-2">
+          <label id="lbl-ql-pin" class="block font-bold text-center text-sec-var">या 4-अंकों का पिन डालें (4-Digit PIN डालते ही तुरंत खुलेगा)</label>
+          <input type="password" id="ql-pin-input" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" oninput="onQuickPinInput(this.value)" placeholder="• • • •" class="w-full px-4 py-3 civic-input text-center text-lg tracking-[0.6em] font-black" />
+          <div id="ql-pin-feedback" class="text-[11px] text-center font-bold text-muted-var"></div>
+        </div>
 
         <div class="pt-2 border-t border-slate-200/60 flex items-center justify-between text-[11px]">
           <button type="button" onclick="switchToFullPasswordLogin()" id="btn-ql-usepass" class="font-bold text-civic-blue underline">
@@ -349,7 +284,7 @@ Replace your index.html file with this complete code:
         <div id="login-lockout-banner" class="hidden p-3 rounded-xl bg-civic-crimson text-white font-bold text-center"></div>
 
         <div id="ql-return-banner" class="hidden">
-          <button type="button" onclick="showQuickLockScreen()" class="w-full py-2 px-3 rounded-xl civic-muted text-[11px] font-extrabold text-civic-emerald flex items-center justify-center gap-1.5">
+          <button type="button" onclick="showQuickLockScreen(true)" class="w-full py-2 px-3 rounded-xl civic-muted text-[11px] font-extrabold text-civic-emerald flex items-center justify-center gap-1.5">
             ← <span id="ql-return-text">सहेजे गए खाते (PIN / Fingerprint) पर वापस जाएं</span>
           </button>
         </div>
@@ -392,7 +327,7 @@ Replace your index.html file with this complete code:
         </form>
       </div>
 
-      <!-- FIRST-TIME SIGN UP PANEL (WITH BUTTON LANGUAGE TOGGLE) -->
+      <!-- FIRST-TIME SIGN UP PANEL (WITH BUTTON LANGUAGE TOGGLE + FINGERPRINT OPTION) -->
       <div id="panel-signup" class="hidden p-4 space-y-3 text-xs max-h-[75dvh] overflow-y-auto">
         <form onsubmit="handleFirstTimeSignUp(event)" class="space-y-2.5">
           <div>
@@ -472,6 +407,20 @@ Replace your index.html file with this complete code:
             <div>
               <label id="lbl-su-pass" class="block font-bold mb-1 text-sec-var">नया पासवर्ड बनाएं *</label>
               <input type="password" id="su-pass" minlength="4" required placeholder="कम से कम 4 अक्षर" class="w-full px-3 py-2 civic-input font-bold" />
+            </div>
+          </div>
+
+          <div class="p-2.5 rounded-xl civic-muted space-y-2">
+            <div class="text-[11px] font-extrabold text-sec-var" id="lbl-su-sec-setup">⚡ त्वरित अनलॉक सुरक्षा (Quick Unlock Setup)</div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 items-center">
+              <div>
+                <label id="lbl-su-pin" class="block text-[10px] font-bold mb-1 text-muted-var">4-अंकों का PIN सेट करें (वैकल्पिक)</label>
+                <input type="password" id="su-pin" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" placeholder="1234" class="w-full px-3 py-2 civic-input text-center font-black tracking-[0.4em]" />
+              </div>
+              <div class="flex items-center gap-2 pt-3 sm:pt-4">
+                <input type="checkbox" id="su-enable-bio" checked class="w-4 h-4 accent-emerald-700" />
+                <label for="su-enable-bio" id="lbl-su-bio" class="text-[11px] font-bold cursor-pointer">👆 फिंगरप्रिंट / Face ID सक्षम करें</label>
+              </div>
             </div>
           </div>
 
@@ -637,10 +586,10 @@ const INITIAL_UNITS = [
   { id: "AASHA15", block: "Lundra", gp: "Batwahi", en: "15. Batwahi AASHA: Cow Dung Paint Unit", hi: "15. बटवाही आशा: गोबर पेंट इकाई", unitType: "Litre", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA15", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
   { id: "AASHA16", block: "Lundra", gp: "Batwahi", en: "16. Batwahi AASHA: Soybean Badi Unit", hi: "16. बटवाही आशा: सोयाबीन बड़ी इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA16", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
   { id: "AASHA17", block: "Lundra", gp: "Askala", en: "17. Askala AASHA: Fly Ash Brick Unit", hi: "17. असकला आशा: फ्लाई ऐश ईंट इकाई", unitType: "Bricks", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA17", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "AASHA18", block: "Lundra", gp: "Askala", en: "18. Askala AASHA: Minor Millet Processing", hi: "18. असकला आशा: कोदो-कुटकी प्रसंस्करण", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["ASHA18", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "AASHA19", block: "Lundra", gp: "Askala", en: "19. Askala AASHA: Detergent & Soap Unit", hi: "19. असकला आशा: डिटर्जेंट व साबुन इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 365, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["ASHA19", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA18", block: "Lundra", gp: "Askala", en: "18. Askala AASHA: Minor Millet Processing", hi: "18. असकला आशा: कोदो-कुटकी प्रसंस्करण", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA18", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA19", block: "Lundra", gp: "Askala", en: "19. Askala AASHA: Detergent & Soap Unit", hi: "19. असकला आशा: डिटर्जेंट व साबुन इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 365, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA19", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
   { id: "AASHA20", block: "Mainpat", gp: "Rajapur", en: "20. Rajapur AASHA: Multigrain Flour & Sattu", hi: "20. राजापुर आशा: मल्टीग्रेन आटा व सत्तू", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA20", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "AASHA21", block: "Mainpat", gp: "Rajapur", en: "21. Rajapur AASHA: Tau Processing Unit", hi: "21. राजापुर आशा: टाऊ प्रसंस्करण इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["ASHA21", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA21", block: "Mainpat", gp: "Rajapur", en: "21. Rajapur AASHA: Tau Processing Unit", hi: "21. राजापुर आशा: टाऊ प्रसंस्करण इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA21", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
   { id: "AASHA22", block: "Mainpat", gp: "Dangbuda", en: "22. Dangbuda AASHA: Dona Pattal Unit", hi: "22. डांगबुड़ा आशा: दोना पत्तल इकाई", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA22", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 35000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
   { id: "AASHA23", block: "Mainpat", gp: "Dangbuda", en: "23. Dangbuda AASHA: Oil Production & Packaging", hi: "23. डांगबुड़ा आशा: तेल उत्पादन व पैकेजिंग", unitType: "Litre", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA23", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
   { id: "AASHA24", block: "Sitapur", gp: "Sur", en: "24. Sur AASHA: Poha Manufacturing", hi: "24. सुर आशा: पोहा निर्माण इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA24", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
@@ -677,7 +626,7 @@ const MASTER_CHECKLIST_ITEMS = [
 // ============================================================================
 // SECTION B: CRYPTOGRAPHIC VAULT, ID NORMALIZATION (ASHA->AASHA) & STICKY PREFS
 // ============================================================================
-const VAULT_STORAGE_KEY = "SURGUJA_AASHA_SECURE_VAULT_PROD_V10";
+const VAULT_STORAGE_KEY = "SURGUJA_AASHA_SECURE_VAULT_PROD_V11";
 const VAULT_SALT = "SURGUJA-NRLM-ASHA-2026-ZERO-SERVER";
 
 let lang = "hi";
@@ -996,7 +945,7 @@ async function ensurePasswordHashes(state) {
 
 async function loadVault() {
   try {
-    const raw = localStorage.getItem(VAULT_STORAGE_KEY) || localStorage.getItem("SURGUJA_ASHA_SECURE_VAULT_PROD_V9");
+    const raw = localStorage.getItem(VAULT_STORAGE_KEY) || localStorage.getItem("SURGUJA_AASHA_SECURE_VAULT_PROD_V10") || localStorage.getItem("SURGUJA_ASHA_SECURE_VAULT_PROD_V9");
     if (raw) {
       const dec = await decryptVaultJSON(raw);
       if (dec && Array.isArray(dec.units) && Array.isArray(dec.accounts)) {
@@ -1414,9 +1363,18 @@ function snoozeShelfLifeWatch() {
 }
 
 // ============================================================================
-// SECTION F: PERSISTENT LOGIN, 4-DIGIT PIN, BIOMETRIC & SIGN-UP
+// SECTION F: PERSISTENT LOGIN, AUTO-BIOMETRIC PROMPT & INSTANT 4-DIGIT PIN
 // ============================================================================
-function showQuickLockScreen() {
+async function isDeviceBiometricAvailable() {
+  try {
+    if (window.PublicKeyCredential && window.isSecureContext && typeof PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable === "function") {
+      return await PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable();
+    }
+  } catch (e) {}
+  return false;
+}
+
+async function showQuickLockScreen(autoTriggerBio = true) {
   const ds = vault.deviceSecurity || {};
   const acc = ds.rememberedUserId ? vault.accounts.find(a => a.userId === ds.rememberedUserId) : null;
   if (!acc || isUserBlocked(acc.userId)) {
@@ -1438,7 +1396,23 @@ function showQuickLockScreen() {
   document.getElementById("ql-name").textContent = acc.name;
   document.getElementById("ql-meta").textContent = `${acc.userId} • ${acc.designation}`;
   document.getElementById("ql-pin-input").value = "";
+  const fb = document.getElementById("ql-pin-feedback");
+  if (fb) fb.textContent = "";
+
+  const bioAvailable = !!ds.credentialId && (await isDeviceBiometricAvailable());
+  const bioBox = document.getElementById("ql-bio-status-box");
+  if (bioBox) bioBox.classList.toggle("hidden", !bioAvailable);
+
   document.getElementById("auth-screen").classList.remove("hidden");
+
+  if (bioAvailable && autoTriggerBio) {
+    setTimeout(() => triggerSavedBiometricUnlock(true), 250);
+  } else {
+    setTimeout(() => {
+      const pinEl = document.getElementById("ql-pin-input");
+      if (pinEl) pinEl.focus();
+    }, 150);
+  }
 }
 
 function switchToFullPasswordLogin(hideReturn = false) {
@@ -1449,7 +1423,7 @@ function switchToFullPasswordLogin(hideReturn = false) {
   const ds = vault.deviceSecurity || {};
   const acc = ds.rememberedUserId ? vault.accounts.find(a => a.userId === ds.rememberedUserId) : null;
   const retBan = document.getElementById("ql-return-banner");
-  if (!hideReturn && acc && ds.pinHash) {
+  if (!hideReturn && acc && (ds.pinHash || ds.credentialId)) {
     retBan.classList.remove("hidden");
     selectLoginRole(acc.role);
     document.getElementById("signin-userid").value = acc.userId;
@@ -1466,8 +1440,12 @@ async function switchAccountCompletely() {
   switchToFullPasswordLogin(true);
 }
 
-async function handleQuickPinUnlock(ev) {
-  ev.preventDefault();
+async function onQuickPinInput(rawVal) {
+  const clean = String(rawVal || "").replace(/\D/g, "").slice(0, 4);
+  const inp = document.getElementById("ql-pin-input");
+  if (inp && inp.value !== clean) inp.value = clean;
+  if (clean.length < 4) return;
+
   const ds = vault.deviceSecurity || {};
   const acc = ds.rememberedUserId ? vault.accounts.find(a => a.userId === ds.rememberedUserId) : null;
   if (!acc) return switchToFullPasswordLogin(true);
@@ -1477,16 +1455,20 @@ async function handleQuickPinUnlock(ev) {
     return;
   }
 
-  const pin = document.getElementById("ql-pin-input").value.trim();
   if (!ds.pinHash) {
     showToast(lang === "hi" ? "पिन सेट नहीं है — कृपया पासवर्ड से लॉगिन करें" : "No PIN set — sign in with password first", true);
     switchToFullPasswordLogin(true);
     return;
   }
 
-  const hash = await sha256Hex("PIN:" + acc.userId + ":" + pin);
+  const hash = await sha256Hex("PIN:" + acc.userId + ":" + clean);
   if (hash !== ds.pinHash) {
-    document.getElementById("ql-pin-input").value = "";
+    if (inp) inp.value = "";
+    const fb = document.getElementById("ql-pin-feedback");
+    if (fb) {
+      fb.textContent = lang === "hi" ? "❌ गलत 4-अंकों का पिन — पुनः प्रयास करें" : "❌ Incorrect 4-digit PIN — try again";
+      fb.style.color = "var(--civic-crimson)";
+    }
     showToast(lang === "hi" ? "गलत 4-अंकों का पिन" : "Incorrect 4-digit PIN", true);
     return;
   }
@@ -1500,7 +1482,7 @@ function openSet4DigitPinModal() {
     isHi ? "🔢 4-अंकों का सुरक्षा पिन व फिंगरप्रिंट सेट करें" : "🔢 Set 4-Digit Quick PIN & Fingerprint",
     `${currentUser.userId} • ${currentUser.name}`,
     `<form onsubmit="saveDevice4DigitPin(event)" class="space-y-3">
-      <p class="text-sec-var leading-relaxed">${isHi ? "अगली बार लंबा पासवर्ड टाइप किए बिना सिर्फ 4-अंकों के पिन या फिंगरप्रिंट से ऐप खोलें।" : "Next time, unlock instantly with a 4-digit PIN or Fingerprint without typing your full password."}</p>
+      <p class="text-sec-var leading-relaxed">${isHi ? "अगली बार लंबा पासवर्ड टाइप किए बिना फिंगरप्रिंट या सिर्फ 4-अंकों का पिन डालते ही ऐप तुरंत खुल जाएगा।" : "Next time, unlock instantly with Fingerprint or as soon as you type your 4-digit PIN."}</p>
       <div>
         <label class="block font-bold mb-1">${isHi ? "नया 4-अंकों का पिन चुनें (0-9) *" : "Choose 4-Digit PIN (0-9) *"}</label>
         <input type="password" id="setup-pin-1" inputmode="numeric" pattern="[0-9]{4}" maxlength="4" required placeholder="1234" class="w-full px-3 py-2.5 civic-input text-center text-base tracking-[0.5em] font-black" />
@@ -1511,7 +1493,7 @@ function openSet4DigitPinModal() {
       </div>
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
         <button type="submit" class="py-2.5 btn-civic bg-civic-teal text-xs">✓ ${isHi ? "4-अंक पिन सहेजें" : "Save 4-Digit PIN"}</button>
-        <button type="button" onclick="enrollDeviceBiometric()" class="py-2.5 btn-civic bg-civic-blue text-xs">👆 ${isHi ? "फिंगरप्रिंट बदलें / जोड़ें" : "Change / Link Fingerprint"}</button>
+        <button type="button" onclick="enrollDeviceBiometric()" class="py-2.5 btn-civic bg-civic-blue text-xs">👆 ${isHi ? "फिंगरप्रिंट जोड़ें / सक्रिय करें" : "Enable / Link Fingerprint"}</button>
       </div>
     </form>`
   );
@@ -1534,46 +1516,59 @@ async function saveDevice4DigitPin(ev) {
   showToast(lang === "hi" ? "✓ 4-अंकों का सुरक्षा पिन सक्रिय हो गया!" : "✓ 4-Digit Quick PIN saved for this device!");
 }
 
-async function enrollDeviceBiometric() {
-  if (!currentUser) return;
+async function enrollDeviceBiometric(silentIfUnsupported = false) {
+  if (!currentUser) return false;
   try {
-    if (window.PublicKeyCredential && window.isSecureContext) {
-      const challenge = crypto.getRandomValues(new Uint8Array(32));
-      const userIdBytes = new TextEncoder().encode(currentUser.userId);
-      const cred = await navigator.credentials.create({
-        publicKey: {
-          challenge,
-          rp: { name: "Atal Aajeevika Samriddhi Haat (AASHA)" },
-          user: { id: userIdBytes, name: currentUser.userId, displayName: currentUser.name },
-          pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
-          authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
-          timeout: 30000
-        }
-      });
-      if (cred && cred.rawId) {
-        vault.deviceSecurity.credentialId = bufToBase64Url(cred.rawId);
+    const supported = await isDeviceBiometricAvailable();
+    if (!supported) {
+      if (!silentIfUnsupported) {
+        showToast(lang === "hi" ? "इस डिवाइस/ब्राउज़र पर बायोमेट्रिक उपलब्ध नहीं है — 4-अंकों का PIN उपयोग करें" : "Biometric sensor unavailable on this browser — use 4-digit PIN", true);
       }
+      return false;
     }
-    vault.deviceSecurity.rememberedUserId = currentUser.userId;
-    vault.deviceSecurity.activeSessionUserId = currentUser.userId;
-    await saveVault();
-    closeUniversalModal();
-    renderAll();
-    showToast(lang === "hi" ? "✓ फिंगरप्रिंट अपडेट / सक्रिय हो गया!" : "✓ Fingerprint credential updated & active!");
+    const challenge = crypto.getRandomValues(new Uint8Array(32));
+    const userIdBytes = new TextEncoder().encode(currentUser.userId);
+    const cred = await navigator.credentials.create({
+      publicKey: {
+        challenge,
+        rp: { name: "Atal Aajeevika Samriddhi Haat (AASHA)" },
+        user: { id: userIdBytes, name: currentUser.userId, displayName: currentUser.name },
+        pubKeyCredParams: [{ type: "public-key", alg: -7 }, { type: "public-key", alg: -257 }],
+        authenticatorSelection: { authenticatorAttachment: "platform", userVerification: "required" },
+        timeout: 30000
+      }
+    });
+    if (cred && cred.rawId) {
+      vault.deviceSecurity.credentialId = bufToBase64Url(cred.rawId);
+      vault.deviceSecurity.rememberedUserId = currentUser.userId;
+      vault.deviceSecurity.activeSessionUserId = currentUser.userId;
+      await saveVault();
+      closeUniversalModal();
+      renderAll();
+      showToast(lang === "hi" ? "✓ फिंगरप्रिंट / Face ID सक्रिय हो गया!" : "✓ Fingerprint / Face ID registered & active!");
+      return true;
+    }
   } catch (e) {
-    showToast(lang === "hi" ? "बायोमेट्रिक रद्द हुआ — आप 4-अंकों का पिन उपयोग कर सकते हैं" : "Biometric cancelled — you can use your 4-digit PIN", true);
+    if (!silentIfUnsupported) {
+      showToast(lang === "hi" ? "बायोमेट्रिक रद्द हुआ — आप 4-अंकों का पिन उपयोग कर सकते हैं" : "Biometric cancelled — you can use your 4-digit PIN", true);
+    }
   }
+  return false;
 }
 
-async function triggerSavedBiometricUnlock() {
+async function triggerSavedBiometricUnlock(isAutoAttempt = false) {
   const ds = vault.deviceSecurity || {};
   const acc = ds.rememberedUserId ? vault.accounts.find(a => a.userId === ds.rememberedUserId) : null;
   if (!acc) return switchToFullPasswordLogin(true);
   if (!ds.credentialId) {
-    showToast(lang === "hi" ? "पहले 4-अंकों के पिन से खोलें और Settings में फिंगरप्रिंट जोड़ें" : "Unlock with your 4-digit PIN first, then link Fingerprint in Settings", true);
+    if (!isAutoAttempt) {
+      showToast(lang === "hi" ? "पहले PIN/पासवर्ड से खोलें और Settings में फिंगरप्रिंट जोड़ें" : "Unlock first, then link Fingerprint in Settings", true);
+    }
     return;
   }
+  const statusEl = document.getElementById("ql-bio-status-text");
   try {
+    if (statusEl) statusEl.textContent = lang === "hi" ? "👆 फिंगरप्रिंट सेंसर पर उंगली रखें..." : "👆 Touch fingerprint sensor or verify Face ID...";
     const assertion = await navigator.credentials.get({
       publicKey: {
         challenge: crypto.getRandomValues(new Uint8Array(32)),
@@ -1586,11 +1581,18 @@ async function triggerSavedBiometricUnlock() {
       await completeLogin(acc, false);
     }
   } catch (e) {
-    showToast(lang === "hi" ? "बायोमेट्रिक सत्यापन विफल — कृपया 4-अंकों का पिन डालें" : "Biometric failed — enter your 4-digit PIN", true);
+    if (statusEl) {
+      statusEl.textContent = lang === "hi" ? "फिंगरप्रिंट रद्द — नीचे 4-अंकों का पिन डालें या पुनः प्रयास करें" : "Fingerprint dismissed — enter 4-digit PIN below or tap button above";
+    }
+    const pinEl = document.getElementById("ql-pin-input");
+    if (pinEl) pinEl.focus();
+    if (!isAutoAttempt) {
+      showToast(lang === "hi" ? "बायोमेट्रिक सत्यापन विफल — 4-अंकों का पिन डालें" : "Biometric failed — enter 4-digit PIN", true);
+    }
   }
 }
 
-function switchAuthTab(tab) {
+async function switchAuthTab(tab) {
   const isSignIn = tab === "signin";
   document.getElementById("panel-signin").classList.toggle("hidden", !isSignIn);
   document.getElementById("panel-signup").classList.toggle("hidden", isSignIn);
@@ -1603,6 +1605,9 @@ function switchAuthTab(tab) {
   if (!isSignIn) {
     syncSignUpLangButtons();
     populateSignUpBlocks();
+    const bioSupported = await isDeviceBiometricAvailable();
+    const bioChk = document.getElementById("su-enable-bio");
+    if (bioChk) bioChk.checked = bioSupported;
   }
 }
 
@@ -1704,9 +1709,15 @@ async function handleFirstTimeSignUp(ev) {
   const mobile = sanitizeInput(document.getElementById("su-mobile").value);
   const userId = normalizeAashaId(sanitizeInput(document.getElementById("su-userid").value));
   const pass = document.getElementById("su-pass").value;
+  const setupPin = (document.getElementById("su-pin") ? document.getElementById("su-pin").value : "").trim();
+  const wantBio = document.getElementById("su-enable-bio") ? document.getElementById("su-enable-bio").checked : false;
 
   if (!userId || userId.length < 3 || !pass || pass.length < 4) {
     showToast(lang === "hi" ? "कृपया मान्य User ID और पासवर्ड दर्ज करें" : "Enter valid User ID and Password", true);
+    return;
+  }
+  if (setupPin && !/^\d{4}$/.test(setupPin)) {
+    showToast(lang === "hi" ? "PIN ठीक 4 अंकों (0-9) का होना चाहिए" : "Quick PIN must be exactly 4 digits (0-9)", true);
     return;
   }
   if (vault.accounts.some(a => a.userId === userId)) {
@@ -1765,9 +1776,25 @@ async function handleFirstTimeSignUp(ev) {
   };
   vault.accounts.push(newAcc);
   pendingSignUpPhoto = "";
+
+  vault.deviceSecurity.rememberedUserId = userId;
+  vault.deviceSecurity.activeSessionUserId = userId;
+  vault.deviceSecurity.credentialId = "";
+  vault.deviceSecurity.pinHash = setupPin ? await sha256Hex("PIN:" + userId + ":" + setupPin) : "";
+
   recordAudit(role === "shg" ? "SHG" : "ADMIN", unitId, `New Account Registered: ${userId} (${name})`);
   await saveVault();
-  await completeLogin(newAcc, true);
+
+  await completeLogin(newAcc, false);
+
+  if (wantBio) {
+    const bioLinked = await enrollDeviceBiometric(true);
+    if (!bioLinked && !setupPin) {
+      openSet4DigitPinModal();
+    }
+  } else if (!setupPin) {
+    openSet4DigitPinModal();
+  }
 }
 
 async function handleSignIn(ev) {
@@ -1806,7 +1833,7 @@ async function handleSignIn(ev) {
     vault.deviceSecurity.pinHash = "";
     vault.deviceSecurity.credentialId = "";
   }
-  await completeLogin(acc, !vault.deviceSecurity.pinHash);
+  await completeLogin(acc, !vault.deviceSecurity.pinHash && !vault.deviceSecurity.credentialId);
 }
 
 function registerFailedLogin(msg) {
@@ -1821,7 +1848,7 @@ function registerFailedLogin(msg) {
   showToast(msg, true);
 }
 
-async function completeLogin(acc, promptPinAfter) {
+async function completeLogin(acc, promptSecuritySetupAfter) {
   currentUser = acc;
   devImpersonateId = null;
   activeTab = "dashboard";
@@ -1861,7 +1888,7 @@ async function completeLogin(acc, promptPinAfter) {
 
   pullFromGoogleCloud(false);
 
-  if (promptPinAfter) {
+  if (promptSecuritySetupAfter) {
     openSet4DigitPinModal();
   }
 }
@@ -1879,8 +1906,8 @@ async function lockSessionNow() {
   document.getElementById("dev-perspective-bar").classList.add("hidden");
   document.getElementById("app-top-header").classList.remove("hidden");
 
-  if (vault.deviceSecurity && vault.deviceSecurity.pinHash) {
-    showQuickLockScreen();
+  if (vault.deviceSecurity && (vault.deviceSecurity.pinHash || vault.deviceSecurity.credentialId)) {
+    await showQuickLockScreen(true);
   } else {
     switchToFullPasswordLogin(true);
     document.getElementById("auth-screen").classList.remove("hidden");
@@ -1945,8 +1972,7 @@ function applyLanguageStaticLabels() {
   document.getElementById("lbl-signin-pass").textContent = isHi ? "3. पासवर्ड (Password) *" : "3. Password *";
   document.getElementById("btn-signin-submit").textContent = isHi ? "🔐 सुरक्षित साइन इन करें" : "🔐 Sign In Securely";
   document.getElementById("ql-badge").textContent = isHi ? "इस डिवाइस पर सहेजा गया खाता" : "SAVED DEVICE ACCOUNT";
-  document.getElementById("lbl-ql-pin").textContent = isHi ? "4-अंकों का सुरक्षा पिन (4-Digit PIN) दर्ज करें *" : "Enter 4-Digit Security PIN *";
-  document.getElementById("btn-ql-unlock").textContent = isHi ? "🔓 पिन से तुरंत खोलें" : "🔓 Unlock with PIN";
+  document.getElementById("lbl-ql-pin").textContent = isHi ? "या 4-अंकों का पिन डालें (4-Digit PIN डालते ही तुरंत खुलेगा)" : "Or enter 4-Digit PIN (unlocks immediately on 4th digit)";
   document.getElementById("btn-ql-bio").textContent = isHi ? "👆 फिंगरप्रिंट / Face ID से अनलॉक करें" : "👆 Unlock with Fingerprint / Face ID";
   document.getElementById("btn-ql-usepass").textContent = isHi ? "🔑 पासवर्ड से खोलें / पिन बदलें" : "🔑 Use Password / Reset PIN";
   document.getElementById("btn-ql-switch").textContent = isHi ? "🔄 खाता बदलें" : "🔄 Switch User";
@@ -4949,10 +4975,10 @@ async function initASHAApp() {
       return;
     }
   }
-  if (ds.rememberedUserId && ds.pinHash) {
+  if (ds.rememberedUserId && (ds.pinHash || ds.credentialId)) {
     const remAcc = vault.accounts.find(a => a.userId === ds.rememberedUserId);
     if (remAcc && !isUserBlocked(remAcc.userId)) {
-      showQuickLockScreen();
+      await showQuickLockScreen(true);
       return;
     }
   }
@@ -4986,4 +5012,3 @@ window.initASHAApp = initASHAApp;
 </script>
 </body>
 </html>
-
