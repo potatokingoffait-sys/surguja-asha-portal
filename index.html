@@ -1,3 +1,67 @@
+const CACHE_NAME = 'surguja-aasha-offline-v10';
+const APP_SHELL_URLS = [
+  './',
+  './index.html',
+  './manifest.json'
+];
+
+self.addEventListener('install', (event) => {
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL_URLS))
+  );
+  self.skipWaiting();
+});
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    )
+  );
+  self.clients.claim();
+});
+
+self.addEventListener('fetch', (event) => {
+  if (event.request.method !== 'GET') return;
+
+  // Never intercept live Google Apps Script API calls
+  if (event.request.url.includes('script.google.com') || event.request.url.includes('script.googleusercontent.com')) {
+    return;
+  }
+
+  // For page navigation (opening app offline), serve cached index.html cleanly
+  if (event.request.mode === 'navigate') {
+    event.respondWith(
+      fetch(event.request)
+        .then((res) => {
+          const copy = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put('./index.html', copy));
+          return res;
+        })
+        .catch(() => caches.match('./index.html') || caches.match('./'))
+    );
+    return;
+  }
+
+  // Cache-first for scripts, fonts, styles, and icons so offline works seamlessly
+  event.respondWith(
+    caches.match(event.request).then((cached) => {
+      if (cached) return cached;
+      return fetch(event.request)
+        .then((res) => {
+          if (res && (res.status === 200 || res.type === 'opaque')) {
+            const copy = res.clone();
+            caches.open(CACHE_NAME).then((c) => c.put(event.request, copy));
+          }
+          return res;
+        })
+        .catch(() => new Response('', { status: 408 }));
+    })
+  );
+});
+
+2. Updated index.html
+Replace your index.html file with this complete code:
 <!DOCTYPE html>
 <html lang="hi" translate="no" class="notranslate" data-theme="light">
 <head>
@@ -136,6 +200,8 @@
       border: 1.5px solid var(--border-subtle);
       border-radius: 0.75rem;
       min-height: 42px;
+      min-width: 0;
+      max-width: 100%;
       transition: border-color 0.15s, box-shadow 0.15s;
     }
     .civic-input:focus {
@@ -309,7 +375,7 @@
         <form onsubmit="handleSignIn(event)" class="space-y-3">
           <div>
             <label id="lbl-signin-userid" class="block font-bold mb-1 text-sec-var">2. यूजर आईडी (User ID) *</label>
-            <input type="text" id="signin-userid" required autocomplete="username" placeholder="ASHA01 .. ASHA32" class="w-full px-3.5 py-2.5 civic-input font-extrabold uppercase" />
+            <input type="text" id="signin-userid" required autocomplete="username" placeholder="AASHA01 .. AASHA32" class="w-full px-3.5 py-2.5 civic-input font-extrabold uppercase" />
           </div>
 
           <div>
@@ -326,15 +392,19 @@
         </form>
       </div>
 
-      <!-- FIRST-TIME SIGN UP PANEL (WITH PREFERRED LANGUAGE CHOICE) -->
+      <!-- FIRST-TIME SIGN UP PANEL (WITH BUTTON LANGUAGE TOGGLE) -->
       <div id="panel-signup" class="hidden p-4 space-y-3 text-xs max-h-[75dvh] overflow-y-auto">
         <form onsubmit="handleFirstTimeSignUp(event)" class="space-y-2.5">
           <div>
             <label id="lbl-su-lang" class="block font-bold mb-1 text-sec-var">भाषा चुनें (Preferred Language) *</label>
-            <select id="su-lang" onchange="onSignUpLangChange(this.value)" class="w-full px-3 py-2 civic-input font-bold">
-              <option value="hi">हिन्दी (Hindi)</option>
-              <option value="en">English</option>
-            </select>
+            <div class="grid grid-cols-2 gap-1.5">
+              <button type="button" id="su-lang-btn-hi" onclick="setLanguage('hi')" class="py-2 px-3 rounded-xl text-xs font-extrabold border transition bg-civic-teal text-white">
+                हिन्दी (Hindi)
+              </button>
+              <button type="button" id="su-lang-btn-en" onclick="setLanguage('en')" class="py-2 px-3 rounded-xl text-xs font-extrabold border transition civic-muted">
+                English
+              </button>
+            </div>
           </div>
 
           <div>
@@ -397,7 +467,7 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
             <div>
               <label id="lbl-su-userid" class="block font-bold mb-1 text-sec-var">नई User ID बनाएं *</label>
-              <input type="text" id="su-userid" required placeholder="उदा. ASHA33 या BPO_AMB" class="w-full px-3 py-2 civic-input font-extrabold uppercase" />
+              <input type="text" id="su-userid" required placeholder="उदा. AASHA33 या BPO_AMB" class="w-full px-3 py-2 civic-input font-extrabold uppercase" />
             </div>
             <div>
               <label id="lbl-su-pass" class="block font-bold mb-1 text-sec-var">नया पासवर्ड बनाएं *</label>
@@ -533,7 +603,8 @@
 // ============================================================================
 const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyDRx28ZQLFu0d-sH_cQjudAGSAy-mIkYQEVPY7XMS8WEXlF2nlZ_ICNpdnMPEUZyDpjA/exec";
 const DISTRICT_OFFICER_SIGNUP_CODE = "SURGUJA26";
-const SHG_INVITE_SIGNUP_CODE = "ASHA26";
+const SHG_INVITE_SIGNUP_CODE = "AASHA26";
+const LEGACY_SHG_INVITE_CODE = "ASHA26";
 const DEFAULT_WASTAGE_LIMIT_PCT = 5;
 
 const STANDARD_UNITS = ["Kg", "Tonnes", "Litre", "Pieces", "Bundles", "Packets", "Rolls", "Bricks", "Boxes"];
@@ -549,38 +620,38 @@ const BLOCKS = [
 ];
 
 const INITIAL_UNITS = [
-  { id: "ASHA01", block: "Ambikapur", gp: "Darima", en: "1. Darima AASHA: Screen-Offset Printing", hi: "1. दरिमा आशा: स्क्रीन-ऑफसेट प्रिंटिंग", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.darima@sbi", upiVerifiedBy: ["ASHA01", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA02", block: "Ambikapur", gp: "Darima", en: "2. Darima AASHA: Steel Fabrication", hi: "2. दरिमा आशा: स्टील फैब्रिकेशन", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA02", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 60000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA03", block: "Ambikapur", gp: "Mendrakala", en: "3. Mendrakala AASHA: Multigrain Flour & Sattu", hi: "3. मेंड्राकला आशा: मल्टीग्रेन आटा व सत्तू", unitType: "Kg", wastageLimitPct: 4, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.mendrakala@sbi", upiVerifiedBy: ["ASHA03", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA04", block: "Ambikapur", gp: "Mendrakala", en: "4. Mendrakala AASHA: Jam, Jelly & Pickle", hi: "4. मेंड्राकला आशा: जैम, जेली व अचार", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA04", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA05", block: "Batauli", gp: "Taragi", en: "5. Taragi AASHA: Aromatic Rice Processing", hi: "5. तरागी आशा: सुगंधित चावल प्रसंस्करण", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA05", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 55000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA06", block: "Batauli", gp: "Taragi", en: "6. Taragi AASHA: Edible Oil Processing", hi: "6. तरागी आशा: खाद्य तेल प्रसंस्करण", unitType: "Litre", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA06", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA07", block: "Batauli", gp: "Mangari", en: "7. Mangari AASHA: Garment Industries", hi: "7. मंगारी आशा: गारमेंट व सिलाई इकाई", unitType: "Pieces", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA07", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA08", block: "Batauli", gp: "Mangari", en: "8. Mangari AASHA: Bakery Unit", hi: "8. मंगारी आशा: बेकरी इकाई", unitType: "Packets", wastageLimitPct: 5, shelfLifeDays: 30, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA08", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA09", block: "Batauli", gp: "Mangari", en: "9. Mangari AASHA: Chain Link Fencing Wire", hi: "9. मंगारी आशा: चेन लिंक फेंसिंग तार", unitType: "Rolls", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA09", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA10", block: "Lakhanpur", gp: "Kunwarpur", en: "10. Kunwarpur AASHA: Sack & Bag Printing", hi: "10. कुंवरपुर आशा: बोरी व बैग प्रिंटिंग", unitType: "Pieces", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA10", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA11", block: "Lakhanpur", gp: "Kunwarpur", en: "11. Kunwarpur AASHA: Poha / Chuda Unit", hi: "11. कुंवरपुर आशा: पोहा / चूड़ा इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA11", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA12", block: "Lakhanpur", gp: "Puhputra", en: "12. Puhputra AASHA: Silk Yarn Unit", hi: "12. पुहपुत्रा आशा: रेशम धागा इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA12", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA13", block: "Lakhanpur", gp: "Puhputra", en: "13. Puhputra AASHA: Bakery Unit", hi: "13. पुहपुत्रा आशा: बेकरी इकाई", unitType: "Packets", wastageLimitPct: 5, shelfLifeDays: 30, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA13", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA14", block: "Lundra", gp: "Batwahi", en: "14. Batwahi AASHA: Carpet (Galeecha) Unit", hi: "14. बटवाही आशा: कालीन (गलीचा) इकाई", unitType: "Pieces", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA14", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 55000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA15", block: "Lundra", gp: "Batwahi", en: "15. Batwahi AASHA: Cow Dung Paint Unit", hi: "15. बटवाही आशा: गोबर पेंट इकाई", unitType: "Litre", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA15", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA16", block: "Lundra", gp: "Batwahi", en: "16. Batwahi AASHA: Soybean Badi Unit", hi: "16. बटवाही आशा: सोयाबीन बड़ी इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA16", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA17", block: "Lundra", gp: "Askala", en: "17. Askala AASHA: Fly Ash Brick Unit", hi: "17. असकला आशा: फ्लाई ऐश ईंट इकाई", unitType: "Bricks", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA17", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA18", block: "Lundra", gp: "Askala", en: "18. Askala AASHA: Minor Millet Processing", hi: "18. असकला आशा: कोदो-कुटकी प्रसंस्करण", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA18", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA19", block: "Lundra", gp: "Askala", en: "19. Askala AASHA: Detergent & Soap Unit", hi: "19. असकला आशा: डिटर्जेंट व साबुन इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 365, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA19", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA20", block: "Mainpat", gp: "Rajapur", en: "20. Rajapur AASHA: Multigrain Flour & Sattu", hi: "20. राजापुर आशा: मल्टीग्रेन आटा व सत्तू", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA20", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA21", block: "Mainpat", gp: "Rajapur", en: "21. Rajapur AASHA: Tau Processing Unit", hi: "21. राजापुर आशा: टाऊ प्रसंस्करण इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA21", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA22", block: "Mainpat", gp: "Dangbuda", en: "22. Dangbuda AASHA: Dona Pattal Unit", hi: "22. डांगबुड़ा आशा: दोना पत्तल इकाई", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA22", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 35000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA23", block: "Mainpat", gp: "Dangbuda", en: "23. Dangbuda AASHA: Oil Production & Packaging", hi: "23. डांगबुड़ा आशा: तेल उत्पादन व पैकेजिंग", unitType: "Litre", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA23", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA24", block: "Sitapur", gp: "Sur", en: "24. Sur AASHA: Poha Manufacturing", hi: "24. सुर आशा: पोहा निर्माण इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA24", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA25", block: "Sitapur", gp: "Sur", en: "25. Sur AASHA: Bakery Unit", hi: "25. सुर आशा: बेकरी इकाई", unitType: "Packets", wastageLimitPct: 5, shelfLifeDays: 30, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA25", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA26", block: "Sitapur", gp: "Sontarai", en: "26. Sontarai AASHA: Multigrain Flour", hi: "26. सोनतरई आशा: मल्टीग्रेन आटा इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA26", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA27", block: "Sitapur", gp: "Sontarai", en: "27. Sontarai AASHA: Dona Pattal Unit", hi: "27. सोनतरई आशा: दोना पत्तल इकाई", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA27", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 35000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA28", block: "Udaipur", gp: "Kanwalgiri", en: "28. Kanwalgiri AASHA: Paper Cup / Glass Unit", hi: "28. कनवलगिरी आशा: पेपर कप / गिलास इकाई", unitType: "Boxes", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA28", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA29", block: "Udaipur", gp: "Kanwalgiri", en: "29. Kanwalgiri AASHA: Dona Pattal Unit", hi: "29. कनवलगिरी आशा: दोना पत्तल इकाई", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA29", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 35000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA30", block: "Udaipur", gp: "Kanwalgiri", en: "30. Kanwalgiri AASHA: Puffed Rice (Murra)", hi: "30. कनवलगिरी आशा: मुर्रा (लाई) इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 60, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA30", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA31", block: "Udaipur", gp: "Jajga", en: "31. Jajga AASHA: Fly Ash Brick Unit", hi: "31. जजगा आशा: फ्लाई ऐश ईंट इकाई", unitType: "Bricks", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA31", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
-  { id: "ASHA32", block: "Udaipur", gp: "Jajga", en: "32. Jajga AASHA: Chain Link Fencing Wire", hi: "32. जजगा आशा: चेन लिंक फेंसिंग तार", unitType: "Rolls", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "asha.surguja@sbi", upiVerifiedBy: ["ASHA32", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" }
+  { id: "AASHA01", block: "Ambikapur", gp: "Darima", en: "1. Darima AASHA: Screen-Offset Printing", hi: "1. दरिमा आशा: स्क्रीन-ऑफसेट प्रिंटिंग", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.darima@sbi", upiVerifiedBy: ["AASHA01", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA02", block: "Ambikapur", gp: "Darima", en: "2. Darima AASHA: Steel Fabrication", hi: "2. दरिमा आशा: स्टील फैब्रिकेशन", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA02", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 60000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA03", block: "Ambikapur", gp: "Mendrakala", en: "3. Mendrakala AASHA: Multigrain Flour & Sattu", hi: "3. मेंड्राकला आशा: मल्टीग्रेन आटा व सत्तू", unitType: "Kg", wastageLimitPct: 4, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.mendrakala@sbi", upiVerifiedBy: ["AASHA03", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA04", block: "Ambikapur", gp: "Mendrakala", en: "4. Mendrakala AASHA: Jam, Jelly & Pickle", hi: "4. मेंड्राकला आशा: जैम, जेली व अचार", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA04", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA05", block: "Batauli", gp: "Taragi", en: "5. Taragi AASHA: Aromatic Rice Processing", hi: "5. तरागी आशा: सुगंधित चावल प्रसंस्करण", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA05", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 55000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA06", block: "Batauli", gp: "Taragi", en: "6. Taragi AASHA: Edible Oil Processing", hi: "6. तरागी आशा: खाद्य तेल प्रसंस्करण", unitType: "Litre", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA06", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA07", block: "Batauli", gp: "Mangari", en: "7. Mangari AASHA: Garment Industries", hi: "7. मंगारी आशा: गारमेंट व सिलाई इकाई", unitType: "Pieces", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA07", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA08", block: "Batauli", gp: "Mangari", en: "8. Mangari AASHA: Bakery Unit", hi: "8. मंगारी आशा: बेकरी इकाई", unitType: "Packets", wastageLimitPct: 5, shelfLifeDays: 30, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA08", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA09", block: "Batauli", gp: "Mangari", en: "9. Mangari AASHA: Chain Link Fencing Wire", hi: "9. मंगारी आशा: चेन लिंक फेंसिंग तार", unitType: "Rolls", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA09", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA10", block: "Lakhanpur", gp: "Kunwarpur", en: "10. Kunwarpur AASHA: Sack & Bag Printing", hi: "10. कुंवरपुर आशा: बोरी व बैग प्रिंटिंग", unitType: "Pieces", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA10", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA11", block: "Lakhanpur", gp: "Kunwarpur", en: "11. Kunwarpur AASHA: Poha / Chuda Unit", hi: "11. कुंवरपुर आशा: पोहा / चूड़ा इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA11", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA12", block: "Lakhanpur", gp: "Puhputra", en: "12. Puhputra AASHA: Silk Yarn Unit", hi: "12. पुहपुत्रा आशा: रेशम धागा इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA12", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA13", block: "Lakhanpur", gp: "Puhputra", en: "13. Puhputra AASHA: Bakery Unit", hi: "13. पुहपुत्रा आशा: बेकरी इकाई", unitType: "Packets", wastageLimitPct: 5, shelfLifeDays: 30, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA13", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA14", block: "Lundra", gp: "Batwahi", en: "14. Batwahi AASHA: Carpet (Galeecha) Unit", hi: "14. बटवाही आशा: कालीन (गलीचा) इकाई", unitType: "Pieces", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA14", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 55000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA15", block: "Lundra", gp: "Batwahi", en: "15. Batwahi AASHA: Cow Dung Paint Unit", hi: "15. बटवाही आशा: गोबर पेंट इकाई", unitType: "Litre", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA15", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA16", block: "Lundra", gp: "Batwahi", en: "16. Batwahi AASHA: Soybean Badi Unit", hi: "16. बटवाही आशा: सोयाबीन बड़ी इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA16", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA17", block: "Lundra", gp: "Askala", en: "17. Askala AASHA: Fly Ash Brick Unit", hi: "17. असकला आशा: फ्लाई ऐश ईंट इकाई", unitType: "Bricks", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA17", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA18", block: "Lundra", gp: "Askala", en: "18. Askala AASHA: Minor Millet Processing", hi: "18. असकला आशा: कोदो-कुटकी प्रसंस्करण", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["ASHA18", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA19", block: "Lundra", gp: "Askala", en: "19. Askala AASHA: Detergent & Soap Unit", hi: "19. असकला आशा: डिटर्जेंट व साबुन इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 365, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["ASHA19", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA20", block: "Mainpat", gp: "Rajapur", en: "20. Rajapur AASHA: Multigrain Flour & Sattu", hi: "20. राजापुर आशा: मल्टीग्रेन आटा व सत्तू", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA20", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA21", block: "Mainpat", gp: "Rajapur", en: "21. Rajapur AASHA: Tau Processing Unit", hi: "21. राजापुर आशा: टाऊ प्रसंस्करण इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 120, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["ASHA21", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA22", block: "Mainpat", gp: "Dangbuda", en: "22. Dangbuda AASHA: Dona Pattal Unit", hi: "22. डांगबुड़ा आशा: दोना पत्तल इकाई", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA22", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 35000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA23", block: "Mainpat", gp: "Dangbuda", en: "23. Dangbuda AASHA: Oil Production & Packaging", hi: "23. डांगबुड़ा आशा: तेल उत्पादन व पैकेजिंग", unitType: "Litre", wastageLimitPct: 5, shelfLifeDays: 180, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA23", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA24", block: "Sitapur", gp: "Sur", en: "24. Sur AASHA: Poha Manufacturing", hi: "24. सुर आशा: पोहा निर्माण इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA24", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA25", block: "Sitapur", gp: "Sur", en: "25. Sur AASHA: Bakery Unit", hi: "25. सुर आशा: बेकरी इकाई", unitType: "Packets", wastageLimitPct: 5, shelfLifeDays: 30, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA25", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA26", block: "Sitapur", gp: "Sontarai", en: "26. Sontarai AASHA: Multigrain Flour", hi: "26. सोनतरई आशा: मल्टीग्रेन आटा इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA26", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA27", block: "Sitapur", gp: "Sontarai", en: "27. Sontarai AASHA: Dona Pattal Unit", hi: "27. सोनतरई आशा: दोना पत्तल इकाई", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA27", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 35000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA28", block: "Udaipur", gp: "Kanwalgiri", en: "28. Kanwalgiri AASHA: Paper Cup / Glass Unit", hi: "28. कनवलगिरी आशा: पेपर कप / गिलास इकाई", unitType: "Boxes", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA28", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA29", block: "Udaipur", gp: "Kanwalgiri", en: "29. Kanwalgiri AASHA: Dona Pattal Unit", hi: "29. कनवलगिरी आशा: दोना पत्तल इकाई", unitType: "Bundles", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA29", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 35000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA30", block: "Udaipur", gp: "Kanwalgiri", en: "30. Kanwalgiri AASHA: Puffed Rice (Murra)", hi: "30. कनवलगिरी आशा: मुर्रा (लाई) इकाई", unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 60, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA30", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 40000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA31", block: "Udaipur", gp: "Jajga", en: "31. Jajga AASHA: Fly Ash Brick Unit", hi: "31. जजगा आशा: फ्लाई ऐश ईंट इकाई", unitType: "Bricks", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA31", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" },
+  { id: "AASHA32", block: "Udaipur", gp: "Jajga", en: "32. Jajga AASHA: Chain Link Fencing Wire", hi: "32. जजगा आशा: चेन लिंक फेंसिंग तार", unitType: "Rolls", wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard", upiId: "aasha.surguja@sbi", upiVerifiedBy: ["AASHA32", "DMMU26"], upiPending: null, targetMetric: "revenue", targetValue: 65000, targetUnit: "Rs", targetDeadline: "2026-12-31" }
 ];
 
 const MASTER_CHECKLIST_ITEMS = [
@@ -604,9 +675,9 @@ const MASTER_CHECKLIST_ITEMS = [
 ];
 
 // ============================================================================
-// SECTION B: CRYPTOGRAPHIC VAULT, SYSTEM THEME DEFAULT & STICKY PREFS
+// SECTION B: CRYPTOGRAPHIC VAULT, ID NORMALIZATION (ASHA->AASHA) & STICKY PREFS
 // ============================================================================
-const VAULT_STORAGE_KEY = "SURGUJA_ASHA_SECURE_VAULT_PROD_V9";
+const VAULT_STORAGE_KEY = "SURGUJA_AASHA_SECURE_VAULT_PROD_V10";
 const VAULT_SALT = "SURGUJA-NRLM-ASHA-2026-ZERO-SERVER";
 
 let lang = "hi";
@@ -633,6 +704,14 @@ let showUnitMgrPanel = false;
 let showUserBlockPanel = false;
 let showCloudSyncPanel = false;
 let pendingCriticalCallback = null;
+
+function normalizeAashaId(idStr) {
+  const s = String(idStr ?? "").trim().toUpperCase();
+  if (/^ASHA(\d+)$/.test(s)) {
+    return s.replace(/^ASHA(\d+)$/, "AASHA$1");
+  }
+  return s;
+}
 
 function resolveSystemTheme() {
   try {
@@ -810,7 +889,7 @@ function buildDefaultAccounts() {
       userId: u.id, role: "shg", designation: "SHG Member / Udyog Sakhi",
       name: `Udyog Sakhi (${u.gp})`, shgName: `${u.gp} Mahila SHG`,
       mobile: `9425200${String(idx + 1).padStart(3, "0")}`, block: u.block, unitId: u.id,
-      photo: "", plainHint: "asha123", passHash: ""
+      photo: "", plainHint: "aasha123", passHash: ""
     });
   });
 
@@ -881,6 +960,32 @@ function buildSeedState() {
 
 let vault = null;
 
+function migrateLegacyAashaIds(state) {
+  (state.units || []).forEach(u => { u.id = normalizeAashaId(u.id); });
+  (state.accounts || []).forEach(a => {
+    a.userId = normalizeAashaId(a.userId);
+    if (a.unitId && a.unitId !== "ALL") a.unitId = normalizeAashaId(a.unitId);
+  });
+  (state.rmLogs || []).forEach(r => { r.unitId = normalizeAashaId(r.unitId); });
+  (state.fgLogs || []).forEach(f => { f.unitId = normalizeAashaId(f.unitId); });
+  (state.salesLogs || []).forEach(s => { s.unitId = normalizeAashaId(s.unitId); });
+  (state.weeklyReports || []).forEach(w => { w.unitId = normalizeAashaId(w.unitId); });
+  (state.auditLogs || []).forEach(a => {
+    if (a.unitId && a.unitId !== "ALL") a.unitId = normalizeAashaId(a.unitId);
+  });
+  if (state.checklistStatus) {
+    const newCs = {};
+    Object.keys(state.checklistStatus).forEach(k => {
+      newCs[normalizeAashaId(k)] = state.checklistStatus[k];
+    });
+    state.checklistStatus = newCs;
+  }
+  if (state.deviceSecurity) {
+    if (state.deviceSecurity.rememberedUserId) state.deviceSecurity.rememberedUserId = normalizeAashaId(state.deviceSecurity.rememberedUserId);
+    if (state.deviceSecurity.activeSessionUserId) state.deviceSecurity.activeSessionUserId = normalizeAashaId(state.deviceSecurity.activeSessionUserId);
+  }
+}
+
 async function ensurePasswordHashes(state) {
   for (const acc of state.accounts) {
     if (!acc.passHash && acc.plainHint) {
@@ -891,7 +996,7 @@ async function ensurePasswordHashes(state) {
 
 async function loadVault() {
   try {
-    const raw = localStorage.getItem(VAULT_STORAGE_KEY);
+    const raw = localStorage.getItem(VAULT_STORAGE_KEY) || localStorage.getItem("SURGUJA_ASHA_SECURE_VAULT_PROD_V9");
     if (raw) {
       const dec = await decryptVaultJSON(raw);
       if (dec && Array.isArray(dec.units) && Array.isArray(dec.accounts)) {
@@ -903,7 +1008,9 @@ async function loadVault() {
         if (!Array.isArray(dec.blockedUsers)) dec.blockedUsers = [];
         if (!Array.isArray(dec.deletedIds)) dec.deletedIds = [];
         if (!Array.isArray(dec.removedUnitIds)) dec.removedUnitIds = [];
+        migrateLegacyAashaIds(dec);
         await ensurePasswordHashes(dec);
+        await saveVault(dec);
         return dec;
       }
     }
@@ -1494,14 +1601,17 @@ function switchAuthTab(tab) {
     ? "py-2 rounded-lg text-xs font-extrabold bg-white text-slate-900 transition"
     : "py-2 rounded-lg text-xs font-extrabold text-white/90 hover:text-white transition";
   if (!isSignIn) {
-    const suLangSel = document.getElementById("su-lang");
-    if (suLangSel) suLangSel.value = lang;
+    syncSignUpLangButtons();
     populateSignUpBlocks();
   }
 }
 
-function onSignUpLangChange(val) {
-  setLanguage(val);
+function syncSignUpLangButtons() {
+  const btnHi = document.getElementById("su-lang-btn-hi");
+  const btnEn = document.getElementById("su-lang-btn-en");
+  if (!btnHi || !btnEn) return;
+  btnHi.className = `py-2 px-3 rounded-xl text-xs font-extrabold border transition ${lang === "hi" ? "bg-civic-teal text-white" : "civic-muted"}`;
+  btnEn.className = `py-2 px-3 rounded-xl text-xs font-extrabold border transition ${lang === "en" ? "bg-civic-teal text-white" : "civic-muted"}`;
 }
 
 function selectLoginRole(role) {
@@ -1519,7 +1629,7 @@ function selectLoginRole(role) {
   });
   const uidInput = document.getElementById("signin-userid");
   if (uidInput) {
-    uidInput.placeholder = role === "shg" ? "ASHA01 .. ASHA32" : (role === "officer" ? "AMB26 / DMMU26 / CEOZP26" : "DEV2026");
+    uidInput.placeholder = role === "shg" ? "AASHA01 .. AASHA32" : (role === "officer" ? "AMB26 / DMMU26 / CEOZP26" : "DEV2026");
   }
 }
 
@@ -1589,13 +1699,10 @@ function handleSignUpPhoto(ev) {
 
 async function handleFirstTimeSignUp(ev) {
   ev.preventDefault();
-  const chosenLang = document.getElementById("su-lang") ? document.getElementById("su-lang").value : lang;
-  await setLanguage(chosenLang);
-
   const role = document.getElementById("su-role").value;
   const name = sanitizeInput(document.getElementById("su-name").value);
   const mobile = sanitizeInput(document.getElementById("su-mobile").value);
-  const userId = sanitizeInput(document.getElementById("su-userid").value).toUpperCase();
+  const userId = normalizeAashaId(sanitizeInput(document.getElementById("su-userid").value));
   const pass = document.getElementById("su-pass").value;
 
   if (!userId || userId.length < 3 || !pass || pass.length < 4) {
@@ -1610,7 +1717,7 @@ async function handleFirstTimeSignUp(ev) {
   let block = "ALL", unitId = "ALL", shgName = "", designation = "SHG Member / Udyog Sakhi";
   if (role === "shg") {
     const inviteCode = sanitizeInput(document.getElementById("su-shgcode").value).toUpperCase();
-    if (inviteCode !== SHG_INVITE_SIGNUP_CODE && inviteCode !== DISTRICT_OFFICER_SIGNUP_CODE) {
+    if (inviteCode !== SHG_INVITE_SIGNUP_CODE && inviteCode !== LEGACY_SHG_INVITE_CODE && inviteCode !== DISTRICT_OFFICER_SIGNUP_CODE) {
       showToast(lang === "hi" ? "अमान्य NRLM आमंत्रण कोड!" : "Invalid NRLM Invite Code!", true);
       return;
     }
@@ -1628,13 +1735,14 @@ async function handleFirstTimeSignUp(ev) {
         showToast(lang === "hi" ? "कृपया नई AASHA इकाई व ग्राम पंचायत का नाम भरें" : "Enter new AASHA unit name and Gram Panchayat", true);
         return;
       }
-      const nextNum = vault.units.length + 1;
-      unitId = "ASHA" + String(nextNum).padStart(2, "0");
+      const maxNum = vault.units.reduce((mx, u) => Math.max(mx, Number(String(u.id).replace(/\D/g, "")) || 0), 0);
+      const nextNum = maxNum + 1;
+      unitId = "AASHA" + String(nextNum).padStart(2, "0");
       vault.units.push({
         id: unitId, block, gp: newUnitGP,
         en: `${nextNum}. ${newUnitName}`, hi: `${nextNum}. ${newUnitName}`,
         unitType: "Kg", wastageLimitPct: 5, shelfLifeDays: 90, phase: "Phase 1", phaseDate: "", model: "Standard",
-        upiId: "asha.surguja@sbi", upiVerifiedBy: [unitId, "DMMU26"], upiPending: null,
+        upiId: "aasha.surguja@sbi", upiVerifiedBy: [unitId, "DMMU26"], upiPending: null,
         targetMetric: "revenue", targetValue: 45000, targetUnit: "Rs", targetDeadline: "2026-12-31"
       });
       vault.checklistStatus[unitId] = {};
@@ -1652,7 +1760,7 @@ async function handleFirstTimeSignUp(ev) {
 
   const newAcc = {
     userId, role, designation, name, shgName, mobile, block, unitId,
-    preferredLang: chosenLang,
+    preferredLang: lang,
     photo: pendingSignUpPhoto, plainHint: pass, passHash: await sha256Hex(pass)
   };
   vault.accounts.push(newAcc);
@@ -1670,7 +1778,7 @@ async function handleSignIn(ev) {
     return;
   }
 
-  const uid = sanitizeInput(document.getElementById("signin-userid").value).toUpperCase();
+  const uid = normalizeAashaId(sanitizeInput(document.getElementById("signin-userid").value));
   const pass = document.getElementById("signin-pass").value;
 
   if (isUserBlocked(uid)) {
@@ -1685,7 +1793,8 @@ async function handleSignIn(ev) {
   }
 
   const hash = await sha256Hex(pass);
-  if (hash !== acc.passHash) {
+  const legacyHash = pass === "asha123" ? await sha256Hex("aasha123") : "";
+  if (hash !== acc.passHash && (!legacyHash || legacyHash !== acc.passHash)) {
     registerFailedLogin(lang === "hi" ? "पासवर्ड गलत है" : "Incorrect password");
     return;
   }
@@ -1799,7 +1908,7 @@ function startLiveSystemClock() {
 }
 
 // ============================================================================
-// SECTION G: LANGUAGE, NAVIGATION & GLOBAL FILTERS
+// SECTION G: LANGUAGE BUTTONS, NAVIGATION & GLOBAL FILTERS
 // ============================================================================
 async function setLanguage(newLang) {
   lang = newLang === "en" ? "en" : "hi";
@@ -1811,6 +1920,7 @@ async function setLanguage(newLang) {
   }
   if (vault) await saveVault();
   applyLanguageStaticLabels();
+  syncSignUpLangButtons();
   if (currentUser) renderAll();
 }
 
@@ -1982,7 +2092,7 @@ function renderHeaderAndNav() {
     { id: "sales", icon: "📊", label: isHi ? "बिक्री व UPI QR" : "Sales & UPI QR" },
     { id: "weekly", icon: "📋", label: isHi ? "साप्ताहिक रिपोर्ट" : (isSHG ? "Weekly Report" : "Weekly Reports") },
     ...(isSHG ? [] : [{ id: "checklist", icon: "✅", label: isHi ? `चेकलिस्ट (${totalCheckCount})` : `Checklist (${totalCheckCount})` }]),
-    { id: "settings", icon: "⚙️", label: isHi ? "सेटिंग्स व वॉल्ट" : "Settings & Vault" }
+    { id: "settings", icon: "⚙️", label: isHi ? "सेटिंग्स" : "Settings" }
   ];
 
   document.getElementById("sidebar-nav-list").innerHTML = navItems.map(n => {
@@ -2461,7 +2571,7 @@ function openDrillDown(type, param = "") {
 }
 
 // ============================================================================
-// SECTION J: TAB 2 — STOCK & PRODUCTION (MOBILE-FIT MULTI-UNIT LIST)
+// SECTION J: TAB 2 — STOCK & PRODUCTION (STRICT RESPONSIVE ALIGNMENT)
 // ============================================================================
 function renderStockTab() {
   const isHi = lang === "hi";
@@ -2558,7 +2668,7 @@ function renderStockTab() {
   return `
     <div class="civic-card p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
+        <div class="min-w-0">
           <span class="text-[11px] font-extrabold text-civic-ochre">${escapeHTML(u.block)} • ${escapeHTML(u.id)}</span>
           <h2 class="text-sm sm:text-base font-extrabold capitalize">📦 ${escapeHTML(isHi ? u.hi : u.en)}</h2>
         </div>
@@ -2589,37 +2699,37 @@ function renderStockTab() {
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div class="civic-card p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h3 class="text-xs font-extrabold">🌾 ${isHi ? "कच्चा माल (RM) आवक / खपत व अपव्यय" : "Raw Material (RM) Inward / Usage & Wastage"}</h3>
+        <div class="flex flex-wrap items-center justify-between gap-1">
+          <h3 class="text-xs font-extrabold">🌾 ${isHi ? "कच्चा माल (RM) आवक / खपत" : "Raw Material (RM) Inward / Usage"}</h3>
           <span class="text-[11px] text-muted-var font-bold">${isHi ? `अधिकतम: ${m.rmAvailable} ${u.unitType}` : `Max: ${m.rmAvailable} ${u.unitType}`}</span>
         </div>
 
         <form onsubmit="handleSaveRM(event, '${u.id}')" class="space-y-2.5 text-xs">
-          <div class="grid grid-cols-2 gap-2">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "प्रविष्टि प्रकार *" : "Entry Type *"}</label>
               <select id="rm-type" onchange="onRMTypeOrModeChange('${u.id}')" class="w-full px-3 py-2 civic-input font-bold">
                 <option value="IN" ${prefs.rmType === "IN" ? "selected" : ""}>${isHi ? "+ कच्चा माल खरीद (Inward)" : "+ RM Purchase (Inward)"}</option>
                 <option value="OUT" ${prefs.rmType === "OUT" ? "selected" : ""}>${isHi ? "- उत्पादन में उपयोग (Usage)" : "- RM Consumed (Usage)"}</option>
               </select>
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "बैच नंबर *" : "Batch No. *"}</label>
               <input type="text" id="rm-batch" required placeholder="RM-01" class="w-full px-3 py-2 civic-input font-bold uppercase" />
             </div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2">
-            <div class="col-span-2 relative">
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="sm:col-span-2 relative min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "कच्चा माल नाम *" : "Material Name *"}</label>
               <input type="text" id="rm-material" required autocomplete="off"
                 onfocus="updateSuggestionList('rm', '${u.id}', this.value, 'rm-sugg-list', 'rm-material')"
                 oninput="updateSuggestionList('rm', '${u.id}', this.value, 'rm-sugg-list', 'rm-material')"
-                placeholder="${isHi ? "टाइप करें" : "Type to filter recent/frequent"}"
+                placeholder="${isHi ? "नाम लिखें" : "Enter material name"}"
                 class="w-full px-3 py-2 civic-input font-semibold" />
               <div id="rm-sugg-list" class="hidden absolute left-0 right-0 mt-1 rounded-xl civic-card shadow-lg z-20 max-h-40 overflow-y-auto"></div>
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "इकाई (Unit) *" : "Unit *"}</label>
               <select id="rm-unit-type" onchange="updateUnitFormPrefs('${u.id}', { rmUnit: this.value })" class="w-full px-3 py-2 civic-input font-bold">
                 ${STANDARD_UNITS.map(st => `<option value="${st}" ${prefs.rmUnit === st ? "selected" : ""}>${st}</option>`).join("")}
@@ -2627,23 +2737,23 @@ function renderStockTab() {
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "मात्रा / वजन *" : "Qty / Weight *"}</label>
               <input type="number" id="rm-qty" step="0.01" min="0.01" required placeholder="0" class="w-full px-3 py-2 civic-input font-extrabold" />
             </div>
-            <div id="rm-waste-wrap" class="${showRMIn ? "hidden" : ""}">
+            <div id="rm-waste-wrap" class="${showRMIn ? "hidden" : ""} min-w-0">
               <label class="block font-bold mb-1 text-civic-crimson">${isHi ? `अपव्यय मात्रा (सीमा ${m.wastageLimitPct}%)` : `Wastage Qty (Limit ${m.wastageLimitPct}%)`}</label>
               <input type="number" id="rm-waste" step="0.01" min="0" placeholder="0" class="w-full px-3 py-2 civic-input font-extrabold" />
             </div>
           </div>
 
-          <div id="rm-payment-wrap" class="${showRMIn ? "grid" : "hidden"} grid-cols-2 gap-2">
-            <div>
+          <div id="rm-payment-wrap" class="${showRMIn ? "grid" : "hidden"} grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "कुल खरीद राशि (₹)" : "Purchase Amount (₹)"}</label>
               <input type="number" id="rm-amount" min="0" placeholder="0" class="w-full px-3 py-2 civic-input font-bold" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "भुगतान माध्यम" : "Payment Mode"}</label>
               <select id="rm-paymode" onchange="onRMTypeOrModeChange('${u.id}')" class="w-full px-3 py-2 civic-input font-bold">
                 <option value="Bank Transfer" ${prefs.rmPayMode === "Bank Transfer" ? "selected" : ""}>Bank Transfer / NEFT</option>
@@ -2656,27 +2766,27 @@ function renderStockTab() {
           </div>
 
           <div id="rm-credit-wrap" class="${showRMCreditFields ? "grid" : "hidden"} grid-cols-1 sm:grid-cols-3 gap-2 p-2.5 rounded-xl civic-muted">
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-civic-emerald">${isHi ? "नकद भुगतान (Cash ₹)" : "Cash Paid (₹)"}</label>
               <input type="number" id="rm-cash-paid" min="0" placeholder="0" class="w-full px-3 py-2 civic-input font-bold" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-civic-ochre">${isHi ? "उधार राशि (Credit ₹)" : "Credit Amount (₹)"}</label>
               <input type="number" id="rm-credit-amt" min="0" placeholder="0" class="w-full px-3 py-2 civic-input font-bold" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-civic-crimson">${isHi ? "भुगतान निर्धारित तिथि" : "Payment Scheduled Date"}</label>
               <input type="date" id="rm-due-date" value="${addDaysISO(todayISO(), prefs.rmDueDays)}" class="w-full px-3 py-2 civic-input font-bold" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 ${showSysTime ? "sm:grid-cols-2" : ""} gap-2">
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "लेन-देन तिथि (Manual) *" : "Transaction Date (Manual) *"}</label>
               <input type="date" id="rm-date" value="${todayISO()}" required class="w-full px-3 py-2 civic-input font-bold" />
             </div>
             ${showSysTime ? `
-              <div>
+              <div class="min-w-0">
                 <label class="block font-bold mb-1 text-sec-var">${isHi ? "सिस्टम समय (Locked)" : "Auto System Time (Locked)"}</label>
                 <div class="w-full px-3 py-2.5 civic-muted rounded-xl font-mono text-[11px] font-bold text-muted-var live-sys-clock">${nowSystemStamp()}</div>
               </div>
@@ -2688,18 +2798,18 @@ function renderStockTab() {
       </div>
 
       <div class="civic-card p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
+        <div class="flex flex-wrap items-center justify-between gap-1">
           <h3 class="text-xs font-extrabold">🏭 ${isHi ? "तैयार माल (FG) उत्पादन व अपव्यय" : "Finished Goods (FG) Production & Wastage"}</h3>
           <span class="text-[11px] text-muted-var font-bold">${isHi ? `उपलब्ध RM: ${m.rmAvailable} ${u.unitType}` : `Avail. RM: ${m.rmAvailable} ${u.unitType}`}</span>
         </div>
 
         <form onsubmit="handleSaveFG(event, '${u.id}')" class="space-y-2.5 text-xs">
-          <div class="grid grid-cols-2 gap-2">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "उत्पाद बैच नंबर *" : "Product Batch No. *"}</label>
               <input type="text" id="fg-batch" required placeholder="FG-01" class="w-full px-3 py-2 civic-input font-bold uppercase" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "इकाई (Unit) *" : "Unit *"}</label>
               <select id="fg-unit-type" onchange="updateUnitFormPrefs('${u.id}', { fgUnit: this.value })" class="w-full px-3 py-2 civic-input font-bold">
                 ${STANDARD_UNITS.map(st => `<option value="${st}" ${prefs.fgUnit === st ? "selected" : ""}>${st}</option>`).join("")}
@@ -2707,38 +2817,38 @@ function renderStockTab() {
             </div>
           </div>
 
-          <div class="relative">
+          <div class="relative min-w-0">
             <label class="block font-bold mb-1 text-sec-var">${isHi ? "तैयार उत्पाद का नाम *" : "Finished Product Name *"}</label>
             <input type="text" id="fg-product" required autocomplete="off"
               onfocus="updateSuggestionList('fg', '${u.id}', this.value, 'fg-sugg-list', 'fg-product')"
               oninput="updateSuggestionList('fg', '${u.id}', this.value, 'fg-sugg-list', 'fg-product')"
-              placeholder="${isHi ? "टाइप करें" : "Type to filter recent/frequent"}"
+              placeholder="${isHi ? "उत्पाद का नाम लिखें" : "Enter finished product name"}"
               class="w-full px-3 py-2 civic-input font-semibold" />
             <div id="fg-sugg-list" class="hidden absolute left-0 right-0 mt-1 rounded-xl civic-card shadow-lg z-20 max-h-40 overflow-y-auto"></div>
           </div>
 
-          <div class="grid grid-cols-3 gap-2">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "उत्पादित मात्रा *" : "Produced Qty *"}</label>
               <input type="number" id="fg-qty" step="0.01" min="0.01" required placeholder="0" class="w-full px-3 py-2 civic-input font-extrabold" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-civic-crimson">${isHi ? "प्रसंस्करण अपव्यय" : "Processing Loss"}</label>
               <input type="number" id="fg-waste" step="0.01" min="0" placeholder="0" class="w-full px-3 py-2 civic-input font-bold" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "अनुमानित मूल्य (₹)" : "Est. Value (₹)"}</label>
               <input type="number" id="fg-amount" min="0" placeholder="0" class="w-full px-3 py-2 civic-input font-bold" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 ${showSysTime ? "sm:grid-cols-2" : ""} gap-2">
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "उत्पादन तिथि (Manual) *" : "Production Date (Manual) *"}</label>
               <input type="date" id="fg-date" value="${todayISO()}" required class="w-full px-3 py-2 civic-input font-bold" />
             </div>
             ${showSysTime ? `
-              <div>
+              <div class="min-w-0">
                 <label class="block font-bold mb-1 text-sec-var">${isHi ? "सिस्टम समय (Locked)" : "Auto System Time (Locked)"}</label>
                 <div class="w-full px-3 py-2.5 civic-muted rounded-xl font-mono text-[11px] font-bold text-muted-var live-sys-clock">${nowSystemStamp()}</div>
               </div>
@@ -2942,7 +3052,7 @@ async function handleSaveFG(ev, unitId) {
 }
 
 // ============================================================================
-// SECTION K: TAB 3 — SALES & 2-PARTY UPI QR (MOBILE-FIT MULTI-UNIT LIST)
+// SECTION K: TAB 3 — SALES & 2-PARTY UPI QR (RESPONSIVE FORM ALIGNMENT)
 // ============================================================================
 function filterSalesByTimeframe(logs) {
   if (salesTimeFilter === "ALL") return logs;
@@ -3101,7 +3211,7 @@ function renderSalesTab() {
   return `
     <div class="civic-card p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div>
+        <div class="min-w-0">
           <span class="text-[11px] font-extrabold text-civic-ochre">${escapeHTML(u.block)}</span>
           <h2 class="text-sm sm:text-base font-extrabold capitalize">📊 ${escapeHTML(isHi ? u.hi : u.en)}</h2>
         </div>
@@ -3109,7 +3219,7 @@ function renderSalesTab() {
           ${tfButtons.map(b => `<button type="button" onclick="setSalesTimeFilter('${b.id}')" class="px-2.5 py-1 rounded-lg text-[11px] font-bold ${salesTimeFilter === b.id ? "bg-civic-ochre text-white" : "civic-muted"}">${b.label}</button>`).join("")}
         </div>
       </div>
-      <div class="grid grid-cols-3 gap-2 text-xs">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-xs">
         <div class="p-3 rounded-xl civic-muted"><div class="text-muted-var">${isHi ? "कुल बिक्री" : "Total Sales"}</div><div class="text-base font-extrabold text-civic-emerald">${formatINR(totalRev)}</div></div>
         <div class="p-3 rounded-xl civic-muted"><div class="text-muted-var">${isHi ? `ऑफलाइन (${offPct}%)` : `Offline (${offPct}%)`}</div><div class="text-base font-extrabold text-civic-blue">${formatINR(offRev)}</div></div>
         <div class="p-3 rounded-xl civic-muted"><div class="text-muted-var">${isHi ? `ऑनलाइन (${onPct}%)` : `Online (${onPct}%)`}</div><div class="text-base font-extrabold text-civic-indigo">${formatINR(onRev)}</div></div>
@@ -3118,18 +3228,18 @@ function renderSalesTab() {
 
     <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <div class="civic-card p-4 space-y-3">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-1">
           <h3 class="text-xs font-extrabold">💰 ${isHi ? "नई बिक्री दर्ज करें" : "Record New Sale"}</h3>
           <span class="text-[11px] text-muted-var font-bold">${isHi ? `अधिकतम बिक्री हेतु उपलब्ध: ${m.fgAvailable} ${u.unitType}` : `Max available to sell: ${m.fgAvailable} ${u.unitType}`}</span>
         </div>
 
         <form onsubmit="handleSaveSale(event, '${u.id}')" class="space-y-2.5 text-xs">
-          <div class="grid grid-cols-2 gap-2">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "खरीदार / संस्था का नाम *" : "Buyer / Institution *"}</label>
               <input type="text" id="sl-buyer" required placeholder="${isHi ? "उदा. आश्रम / हाट ग्राहक" : "e.g. Ashram / Haat Buyer"}" class="w-full px-3 py-2 civic-input font-semibold" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "बिक्री माध्यम *" : "Sales Channel *"}</label>
               <select id="sl-channel" onchange="onSalesModeChange('${u.id}')" class="w-full px-3 py-2 civic-input font-bold">
                 <option value="Offline" ${prefs.slChannel === "Offline" ? "selected" : ""}>${isHi ? "ऑफलाइन (हाट / C-Mart / संस्था)" : "Offline (Haat / C-Mart)"}</option>
@@ -3138,35 +3248,35 @@ function renderSalesTab() {
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "बैच नंबर" : "Batch No."}</label>
               <input type="text" id="sl-batch" placeholder="FG-01" class="w-full px-3 py-2 civic-input font-bold uppercase" />
             </div>
-            <div class="relative">
+            <div class="relative min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "उत्पाद का नाम *" : "Product Name *"}</label>
               <input type="text" id="sl-product" required autocomplete="off"
                 onfocus="updateSuggestionList('fg', '${u.id}', this.value, 'sl-sugg-list', 'sl-product')"
                 oninput="updateSuggestionList('fg', '${u.id}', this.value, 'sl-sugg-list', 'sl-product')"
-                placeholder="${isHi ? "टाइप करें" : "Type to filter products"}"
+                placeholder="${isHi ? "उत्पाद का नाम लिखें" : "Enter product name"}"
                 class="w-full px-3 py-2 civic-input font-semibold" />
               <div id="sl-sugg-list" class="hidden absolute left-0 right-0 mt-1 rounded-xl civic-card shadow-lg z-20 max-h-40 overflow-y-auto"></div>
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? `मात्रा (${u.unitType}) — मैक्स ${m.fgAvailable} *` : `Qty (${u.unitType}) — Max ${m.fgAvailable} *`}</label>
               <input type="number" id="sl-qty" step="0.01" min="0.01" required placeholder="0" class="w-full px-3 py-2 civic-input font-extrabold" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "दर प्रति इकाई (₹) *" : "Rate per Unit (₹) *"}</label>
               <input type="number" id="sl-rate" step="0.01" min="0.01" required placeholder="0" class="w-full px-3 py-2 civic-input font-extrabold" />
             </div>
           </div>
 
-          <div class="grid grid-cols-2 gap-2">
-            <div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "भुगतान माध्यम *" : "Payment Mode *"}</label>
               <select id="sl-paymode" onchange="onSalesModeChange('${u.id}')" class="w-full px-3 py-2 civic-input font-bold">
                 <option value="UPI" ${prefs.slPayMode === "UPI" ? "selected" : ""}>UPI / QR</option>
@@ -3176,30 +3286,30 @@ function renderSalesTab() {
                 <option value="Hybrid" ${prefs.slPayMode === "Hybrid" ? "selected" : ""}>Hybrid</option>
               </select>
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "प्राप्त राशि (Cash ₹)" : "Cash Received (₹)"}</label>
               <input type="number" id="sl-cash" min="0" placeholder="0" class="w-full px-3 py-2 civic-input font-bold" />
             </div>
           </div>
 
           <div id="sl-credit-wrap" class="${showSalesCreditFields ? "grid" : "hidden"} grid-cols-1 sm:grid-cols-2 gap-2 p-2.5 rounded-xl civic-muted">
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-civic-ochre">${isHi ? "उधार राशि (Credit ₹)" : "Credit Amount (₹)"}</label>
               <input type="number" id="sl-credit" min="0" placeholder="0" class="w-full px-3 py-2 civic-input font-bold" />
             </div>
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-civic-crimson">${isHi ? "उधार प्राप्ति निर्धारित तिथि" : "Scheduled Receipt Date"}</label>
               <input type="date" id="sl-due-date" value="${addDaysISO(todayISO(), prefs.slDueDays)}" class="w-full px-3 py-2 civic-input font-bold" />
             </div>
           </div>
 
           <div class="grid grid-cols-1 ${showSysTime ? "sm:grid-cols-2" : ""} gap-2">
-            <div>
+            <div class="min-w-0">
               <label class="block font-bold mb-1 text-sec-var">${isHi ? "बिक्री तिथि (Manual) *" : "Sale Date (Manual) *"}</label>
               <input type="date" id="sl-date" value="${todayISO()}" required class="w-full px-3 py-2 civic-input font-bold" />
             </div>
             ${showSysTime ? `
-              <div>
+              <div class="min-w-0">
                 <label class="block font-bold mb-1 text-sec-var">${isHi ? "सिस्टम समय (Locked)" : "Auto System Time (Locked)"}</label>
                 <div class="w-full px-3 py-2.5 civic-muted rounded-xl font-mono text-[11px] font-bold text-muted-var live-sys-clock">${nowSystemStamp()}</div>
               </div>
@@ -3211,7 +3321,7 @@ function renderSalesTab() {
       </div>
 
       <div id="qr-print-zone" class="civic-card p-4 space-y-3 text-center">
-        <div class="flex items-center justify-between">
+        <div class="flex flex-wrap items-center justify-between gap-1">
           <h3 class="text-xs font-extrabold">📱 ${isHi ? "खरीदार UPI QR भुगतान कार्ड" : "Buyer UPI QR Payment Card"}</h3>
           <span class="px-2.5 py-0.5 rounded-full whitespace-nowrap ${u.upiPending ? "bg-civic-ochre" : "bg-civic-emerald"} text-white text-[10px] font-extrabold">
             ${u.upiPending ? (isHi ? "1/2 दूसरा पक्ष लंबित" : "1/2 Pending 2nd Party") : (isHi ? "✓ 2/2 सत्यापित सक्रिय" : "✓ 2/2 Verified Active")}
@@ -3485,26 +3595,26 @@ function renderWeeklyTab() {
 
       <form onsubmit="handleSaveWeeklyReport(event, '${u.id}')" class="space-y-2.5 text-xs">
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
-          <div>
+          <div class="min-w-0">
             <label class="block font-bold mb-1 text-sec-var">${isHi ? "सप्ताह समाप्ति तिथि *" : "Week Ending Date *"}</label>
             <input type="date" id="wr-date" value="${todayISO()}" required class="w-full px-3 py-2 civic-input font-bold" />
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="block font-bold mb-1 text-sec-var">${isHi ? "कार्य दिवस (0 से 7) *" : "Days Operated (0-7) *"}</label>
             <input type="number" id="wr-days" min="0" max="7" value="6" required class="w-full px-3 py-2 civic-input font-extrabold" />
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="block font-bold mb-1 text-sec-var">${isHi ? "कार्यरत SHG सदस्य *" : "Active SHG Members *"}</label>
             <input type="number" id="wr-members" min="1" max="50" value="8" required class="w-full px-3 py-2 civic-input font-extrabold" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <div>
+          <div class="min-w-0">
             <label class="block font-bold mb-1 text-sec-var">${isHi ? "भवन, बिजली, पानी व मशीन स्थिति (वैकल्पिक — N/A)" : "Building, Electricity, Water & Machine Status (Optional — N/A)"}</label>
             <input type="text" id="wr-facility" placeholder="N/A" class="w-full px-3 py-2 civic-input font-semibold" />
           </div>
-          <div>
+          <div class="min-w-0">
             <label class="block font-bold mb-1 text-sec-var">${isHi ? "प्रशिक्षण / सहायता आवश्यकता (वैकल्पिक — N/A)" : "Training / Support Needed (Optional — N/A)"}</label>
             <input type="text" id="wr-support" placeholder="N/A" class="w-full px-3 py-2 civic-input font-semibold" />
           </div>
@@ -3880,7 +3990,7 @@ async function saveCustomMilestone(ev) {
 }
 
 // ============================================================================
-// SECTION N: TAB 5 — SETTINGS (SHG PROFILE, ONLINE/OFFLINE STATUS, LANG, LOCK)
+// SECTION N: TAB 5 — SETTINGS (CLEAN SHG VIEW VS ADMIN VAULT & EXCEL)
 // ============================================================================
 function toggleUnitMgrPanel() {
   showUnitMgrPanel = !showUnitMgrPanel;
@@ -3937,7 +4047,7 @@ function handleAddUnit(ev) {
   const unitType = document.getElementById("new-u-type").value;
   const maxNum = vault.units.reduce((mx, u) => Math.max(mx, Number(String(u.id).replace(/\D/g, "")) || 0), 0);
   const nextNum = maxNum + 1;
-  const id = "ASHA" + String(nextNum).padStart(2, "0");
+  const id = "AASHA" + String(nextNum).padStart(2, "0");
 
   closeUniversalModal();
   requireAdminAuthGate(
@@ -3948,7 +4058,7 @@ function handleAddUnit(ev) {
         id, block, gp,
         en: `${nextNum}. ${name}`, hi: `${nextNum}. ${name}`,
         unitType, wastageLimitPct: 5, shelfLifeDays: 0, phase: "Phase 1", phaseDate: "", model: "Standard",
-        upiId: "asha.surguja@sbi", upiVerifiedBy: [id, "DMMU26"], upiPending: null,
+        upiId: "aasha.surguja@sbi", upiVerifiedBy: [id, "DMMU26"], upiPending: null,
         targetMetric: "revenue", targetValue: 50000, targetUnit: "Rs", targetDeadline: "2026-12-31"
       });
       vault.checklistStatus[id] = {};
@@ -3985,6 +4095,7 @@ function removeUnitByAdmin(unitId) {
 function renderSettingsTab() {
   const isHi = lang === "hi";
   const eff = getEffectiveUser();
+  const isSHG = eff.role === "shg";
   const isTopAdmin = isDistrictTopAuthority(eff);
   const isDevRoot = currentUser && currentUser.role === "dev" && !devImpersonateId;
   const ds = vault.deviceSecurity || {};
@@ -3993,7 +4104,7 @@ function renderSettingsTab() {
   const activeUrl = (vault.cloudConfig && vault.cloudConfig.appsScriptUrl) || DEFAULT_APPS_SCRIPT_URL;
   const online = navigator.onLine;
 
-  const visibleAuditLogs = eff.role === "shg"
+  const visibleAuditLogs = isSHG
     ? vault.auditLogs.filter(log => log.category === "SHG" && log.unitId === eff.unitId)
     : vault.auditLogs;
 
@@ -4005,7 +4116,7 @@ function renderSettingsTab() {
   ];
 
   let shgProfileHTML = "";
-  if (eff.role === "shg") {
+  if (isSHG) {
     const uObj = vault.units.find(x => x.id === eff.unitId);
     const bObj = BLOCKS.find(b => b.id === eff.block) || { en: eff.block, hi: eff.block };
     if (uObj) {
@@ -4041,29 +4152,33 @@ function renderSettingsTab() {
   return `
     ${shgProfileHTML}
 
-    <!-- Cloud Sync Status (Green when Online, Red when Offline) + Language & Lock/Logout -->
+    <!-- Cloud Sync Status (Green when Online, Red when Offline) + Language Button Toggle & Lock/Logout -->
     <div class="civic-card p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-extrabold ${online ? "bg-civic-emerald text-white" : "bg-civic-crimson text-white"}">
           <span class="w-2.5 h-2.5 rounded-full ${online ? "bg-emerald-200" : "bg-red-200"} shrink-0"></span>
-          <span>${online ? (isHi ? "ऑनलाइन • Cloud Sync सक्रिय • AES-256" : "Online • Cloud Sync Active • AES-256") : (isHi ? "ऑफ़लाइन • लोकल वॉल्ट सुरक्षित • AES-256" : "Offline • Local Vault Encrypted • AES-256")}</span>
+          <span>${online ? (isHi ? "ऑनलाइन • Cloud Sync सक्रिय" : "Online • Cloud Sync Active") : (isHi ? "ऑफ़लाइन • लोकल स्टोरेज सुरक्षित" : "Offline • Local Storage Saved")}</span>
         </div>
         <button type="button" onclick="pullFromGoogleCloud(true)" class="px-3 py-1.5 btn-civic civic-muted text-[11px]">
           🔄 ${isHi ? "अभी सिंक करें" : "Sync Now"}
         </button>
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1 items-end">
         <div>
           <label class="block text-[11px] font-bold mb-1 text-sec-var">🌐 ${isHi ? "पोर्टल भाषा (App Language)" : "Portal Language"}</label>
-          <select onchange="setLanguage(this.value)" class="w-full px-3 py-2 civic-input font-bold text-xs">
-            <option value="hi" ${lang === "hi" ? "selected" : ""}>हिन्दी (Hindi)</option>
-            <option value="en" ${lang === "en" ? "selected" : ""}>English</option>
-          </select>
+          <div class="grid grid-cols-2 gap-1.5">
+            <button type="button" onclick="setLanguage('hi')" class="py-2 px-2.5 rounded-xl text-xs font-extrabold border transition ${lang === "hi" ? "bg-civic-teal text-white" : "civic-muted"}">
+              हिन्दी
+            </button>
+            <button type="button" onclick="setLanguage('en')" class="py-2 px-2.5 rounded-xl text-xs font-extrabold border transition ${lang === "en" ? "bg-civic-teal text-white" : "civic-muted"}">
+              English
+            </button>
+          </div>
         </div>
-        <div class="flex flex-col justify-end">
+        <div>
           <button type="button" onclick="lockSessionNow()" class="w-full py-2.5 btn-civic bg-civic-crimson text-xs">
-            🔒 ${isHi ? "स्क्रीन लॉक / लॉग आउट (Lock / Logout)" : "Lock Screen / Logout"}
+            🔒 ${isHi ? "स्क्रीन लॉक / लॉग आउट" : "Lock Screen / Logout"}
           </button>
         </div>
       </div>
@@ -4072,8 +4187,8 @@ function renderSettingsTab() {
     <div class="civic-card p-4 space-y-3">
       <div class="flex flex-wrap items-center justify-between gap-2">
         <div>
-          <h2 class="text-sm font-extrabold">🛡️ ${isHi ? "डिस्प्ले मोड, पिन / फिंगरप्रिंट लॉक व वॉल्ट" : "Theme Mode, PIN / Fingerprint Lock & Vault"}</h2>
-          <p class="text-[11px] text-muted-var">${isHi ? "डिफ़ॉल्ट: सिस्टम मोड • लाइट, डार्क या हाई-कंट्रास्ट बदलें • AES-256" : "Default: System Mode • Switch Light, Dark, or High-Contrast • AES-256"}</p>
+          <h2 class="text-sm font-extrabold">🛡️ ${isHi ? "डिस्प्ले मोड व पिन / फिंगरप्रिंट लॉक" : "Display Mode & PIN / Fingerprint Lock"}</h2>
+          <p class="text-[11px] text-muted-var">${isHi ? "डिफ़ॉल्ट: सिस्टम मोड • लाइट, डार्क या हाई-कंट्रास्ट बदलें" : "Default: System Mode • Switch Light, Dark, or High-Contrast"}</p>
         </div>
         <div class="flex flex-wrap gap-1.5">
           <button type="button" onclick="openSet4DigitPinModal()" class="px-3 py-2 btn-civic ${hasPin ? "bg-civic-emerald" : "bg-civic-ochre"} text-[11px]">
@@ -4093,18 +4208,20 @@ function renderSettingsTab() {
         `).join("")}
       </div>
 
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-        <button type="button" onclick="export7SheetMasterExcel()" class="py-2.5 btn-civic bg-civic-teal text-[11px]">
-          📊 ${isHi ? "7-शीट मास्टर Excel (.xls)" : "7-Sheet Master Excel (.xls)"}
-        </button>
-        <button type="button" onclick="downloadEncryptedBackup()" class="py-2.5 btn-civic bg-civic-indigo text-[11px]">
-          🔐 ${isHi ? "एन्क्रिप्टेड बैकअप (.json)" : "Encrypted Backup (.json)"}
-        </button>
-        <label class="py-2.5 btn-civic civic-muted text-[11px] cursor-pointer">
-          📂 ${isHi ? "बैकअप रीस्टोर करें" : "Restore Backup"}
-          <input type="file" accept=".json" onchange="restoreEncryptedBackup(event)" class="hidden" />
-        </label>
-      </div>
+      ${!isSHG ? `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 border-t" style="border-color: var(--border-subtle);">
+          <button type="button" onclick="export7SheetMasterExcel()" class="py-2.5 btn-civic bg-civic-teal text-[11px]">
+            📊 ${isHi ? "7-शीट मास्टर Excel (.xls)" : "7-Sheet Master Excel (.xls)"}
+          </button>
+          <button type="button" onclick="downloadEncryptedBackup()" class="py-2.5 btn-civic bg-civic-indigo text-[11px]">
+            🔐 ${isHi ? "एन्क्रिप्टेड बैकअप (.json)" : "Encrypted Backup (.json)"}
+          </button>
+          <label class="py-2.5 btn-civic civic-muted text-[11px] cursor-pointer">
+            📂 ${isHi ? "बैकअप रीस्टोर करें" : "Restore Backup"}
+            <input type="file" accept=".json" onchange="restoreEncryptedBackup(event)" class="hidden" />
+          </label>
+        </div>
+      ` : ""}
     </div>
 
     ${isTopAdmin ? `
@@ -4421,9 +4538,14 @@ async function pullFromGoogleCloud(manual) {
       const delSet = new Set([...(vault.deletedIds || []), ...(data.deletedIds || [])]);
       vault.deletedIds = Array.from(delSet);
 
-      const remUnitSet = new Set([...(vault.removedUnitIds || []), ...(data.removedUnitIds || [])]);
+      const remUnitSet = new Set([...(vault.removedUnitIds || []), ...(data.removedUnitIds || [])].map(normalizeAashaId));
       vault.removedUnitIds = Array.from(remUnitSet);
       vault.units = vault.units.filter(u => !remUnitSet.has(u.id));
+
+      (data.rmLogs || []).forEach(x => { x.unitId = normalizeAashaId(x.unitId); });
+      (data.fgLogs || []).forEach(x => { x.unitId = normalizeAashaId(x.unitId); });
+      (data.salesLogs || []).forEach(x => { x.unitId = normalizeAashaId(x.unitId); });
+      (data.weeklyReports || []).forEach(x => { x.unitId = normalizeAashaId(x.unitId); });
 
       vault.rmLogs = mergeById(vault.rmLogs, data.rmLogs, delSet);
       vault.fgLogs = mergeById(vault.fgLogs, data.fgLogs, delSet);
@@ -4435,25 +4557,28 @@ async function pullFromGoogleCloud(manual) {
         vault.customChecklistItems = mergeById(vault.customChecklistItems, data.customChecklistItems, new Set());
       }
       if (data.checklistStatus && typeof data.checklistStatus === "object") {
-        Object.keys(data.checklistStatus).forEach(uid => {
+        Object.keys(data.checklistStatus).forEach(rawUid => {
+          const uid = normalizeAashaId(rawUid);
           if (!vault.checklistStatus[uid]) vault.checklistStatus[uid] = {};
-          Object.assign(vault.checklistStatus[uid], data.checklistStatus[uid]);
+          Object.assign(vault.checklistStatus[uid], data.checklistStatus[rawUid]);
         });
       }
       if (Array.isArray(data.blockedUsers)) {
-        vault.blockedUsers = Array.from(new Set([...(vault.blockedUsers || []), ...data.blockedUsers]));
+        vault.blockedUsers = Array.from(new Set([...(vault.blockedUsers || []), ...data.blockedUsers.map(normalizeAashaId)]));
       }
       if (Array.isArray(data.units)) {
         data.units.forEach(ru => {
-          if (!ru || !ru.id || remUnitSet.has(ru.id)) return;
-          const lu = vault.units.find(x => x.id === ru.id);
+          if (!ru || !ru.id) return;
+          const normId = normalizeAashaId(ru.id);
+          if (remUnitSet.has(normId)) return;
+          const lu = vault.units.find(x => x.id === normId);
           if (!lu) {
             vault.units.push({
-              id: ru.id, block: ru.block || "Ambikapur", gp: ru.gp || "",
-              en: ru.en || ru.id, hi: ru.hi || ru.en || ru.id,
+              id: normId, block: ru.block || "Ambikapur", gp: ru.gp || "",
+              en: ru.en || normId, hi: ru.hi || ru.en || normId,
               unitType: ru.unitType || "Kg", wastageLimitPct: 5, shelfLifeDays: 0,
               phase: ru.phase || "Phase 1", phaseDate: ru.phaseDate || "", model: ru.model || "Standard",
-              upiId: ru.upiId || "asha.surguja@sbi", upiVerifiedBy: ru.upiVerifiedBy || [ru.id, "DMMU26"],
+              upiId: ru.upiId || "aasha.surguja@sbi", upiVerifiedBy: ru.upiVerifiedBy || [normId, "DMMU26"],
               upiPending: ru.upiPending || null, targetMetric: ru.targetMetric || "revenue", targetValue: ru.targetValue || 50000
             });
           } else {
@@ -4735,6 +4860,7 @@ function restoreEncryptedBackup(ev) {
     try {
       const dec = await decryptVaultJSON(reader.result);
       if (dec && Array.isArray(dec.units)) {
+        migrateLegacyAashaIds(dec);
         vault = dec;
         await saveVault();
         renderAll();
@@ -4860,3 +4986,4 @@ window.initASHAApp = initASHAApp;
 </script>
 </body>
 </html>
+
